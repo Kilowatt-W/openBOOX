@@ -1,0 +1,77 @@
+# Änderungen
+
+## 0.2.7 · 2026-12-12
+
+- **Einstellungen → Darstellung und Start** enthält den Schalter für das Kindle-Cover.
+- **Statistik** steht hinter **Sammlungen** und zeigt Lesedauer, Seiten, gelesene und abgeschlossene Bücher, Lesetage, Markierungen sowie den Zeitverlauf für Tag, Woche, Monat, Jahr und Gesamt.
+- Die Statistik führt Android-Vordergrundzeiten für Kindle und KOReader separat auf und zählt neu in openBOOX als fertig markierte Bücher.
+
+## 0.2.6-dev · 2026-12-12
+
+- **Weiterlesen** zeigt für Kindle und KOReader eine große Karte mit dem installierten App-Icon.
+- **Kindle-Cover anzeigen** bindet nach Android-Freigabe das offizielle Widget für das zuletzt gelesene Kindle-Buch ein.
+
+## 0.2.5-dev · 2026-12-12
+
+- Die Startseite zeigt die Version neben openBOOX. **Weiterlesen** öffnet die zuletzt erkannte externe Lese-App, wenn **Letzte Lese-App verwenden** aktiv ist.
+- **Sammlungen** startet in der Ordneransicht und bietet sichtbare Kategorien sowie **Neu einlesen**.
+- **Nur ungelesene Bücher** blendet fertige Bücher in der Bibliothek, in Serien und in Ordnern aus. Sammlungen mit offenen Büchern bleiben sichtbar.
+
+## 0.2.4-dev · 2026-12-12
+
+- Überträgt EPUBs und PDFs per WLAN aus dem PC-Browser in den Bücherordner und erhält ausgewählte Ordnerstrukturen.
+- Exportiert NeoReader-Markierungen und Notizen pro Buch als Markdown oder CSV.
+- Importiert EPUB und PDF aus einem Calibre-OPDS-Katalog mit vorhandenen Serienangaben.
+- Buchdetails schlagen für abgeschlossene Bücher den nächsten verfügbaren ungelesenen Band vor. Serienname und Bandnummer lassen sich pro Buch korrigieren.
+
+- **Sammlungen → Ordner** gruppiert Bücher aus demselben Ordner.
+- **Sammlungen → Serien** erkennt nummerierte Reihen anhand von Titel und Dateiname und sortiert ihre Bände numerisch.
+
+## 0.2.3 · 2026-12-12
+
+- **Letzte Lese-App verwenden** ergänzt den automatischen Neustart um Kindle und KOReader. NeoReader kann weiterhin das zuletzt gelesene lokale Buch aus den BOOX-Metadaten öffnen.
+- Optionaler Android-Nutzungszugriff für Lese-Apps, die außerhalb von openBOOX gestartet wurden.
+- Ein unterbrochener Countdown kann fortgesetzt werden, wenn BOOX openBOOX beim Hochfahren neu startet.
+
+## 0.2.2 · 2026-12-06
+
+- **Apps** zeigt die installierten Apps mit Original-Icons und Namen in einem alphabetischen Raster.
+- Deaktivierte Apps bleiben mit ihrem Status sichtbar. Ein Tipp auf die Kachel öffnet ihre Android-App-Info.
+
+## 0.2.1 · 2026-12-06
+
+- **Öffnen mit …** in den Buchdetails zur Auswahl kompatibler Android-Reader.
+- Übergabe der Originaldatei an KOReader auf BOOX. Die lokale Leseposition wird von der gewählten Reader-App verwaltet.
+- Gerätebefunde zum buchbezogenen ONYX-Sync und zu KOReader dokumentiert.
+
+## 0.2.0 · 2026-12-06
+
+- E-Ink-Startseite mit Cover, Fortschritt und zuletzt gelesenen Büchern.
+- Lokaler SQLite-Index für EPUB und PDF mit Unterordnern, Suche, Sortierung, Filtern und drei Ansichten.
+- Buchdetails mit bearbeitbarem Lesestatus, Favoriten, Autoren- und Seriengruppen und persönlichen Leselisten.
+- App-Übersicht, vier Designs und Einstellungen für Startansicht und Verzögerung.
+- Die eingerichtete Ordnerfreigabe und das automatische Weiterlesen bleiben beim Update von 0.1.4-dev erhalten.
+
+## 0.1.4-dev · 2026-12-06
+
+- Optionaler Android-Startbildschirm mit automatischem Buchstart in NeoReader nach einem Geräteneustart.
+- Einmaliger Startversuch pro Neustart mit drei Sekunden Wartezeit und Abbruchmöglichkeit.
+- Auswahl des nächsten verfügbaren Buchs, falls BOOX beim zuletzt gelesenen Buch noch einen Eintrag zu einer gelöschten Datei führt.
+
+## 0.1.3 · 2026-12-06
+
+- Auswahl des zuletzt gelesenen lokalen Buchs anhand von `lastAccess` aus BOOX-Metadaten.
+- Dauerhafte Lesefreigabe für einen Bücherordner über die Android-Dateiauswahl.
+
+## 0.1.2-dev · 2026-12-06
+
+- Manueller NeoReader-Test für EPUB und PDF über Androids Dokumentauswahl und vorübergehende Lesefreigabe.
+
+## 0.1.1 · 2026-12-06
+
+- Diagnoseansicht zum Prüfen des BOOX-Metadaten-Endpunkts und der NeoReader-Paketsichtbarkeit. Bericht kann auf Wunsch über Android geteilt werden.
+
+## 0.1.0 · 2026-12-06
+
+- Android-Projekt mit Kotlin, nativen Views und Gradle-Wrapper angelegt.
+- Projektwissen, Roadmap, Gerätetest und Beschreibung der Mockups im Projekt abgelegt.

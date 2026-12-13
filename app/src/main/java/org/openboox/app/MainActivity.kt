@@ -1,0 +1,294 @@
+package org.openboox.app
+
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.os.CancellationSignal
+import android.os.OperationCanceledException
+import android.view.View
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.Switch
+import android.widget.TextView
+import android.widget.Toast
+import org.openboox.app.boox.BooxDiagnostics
+import org.openboox.app.boox.NeoReader
+import org.openboox.app.reader.KindleBookWidget
+import org.openboox.app.reader.ReaderHistory
+import org.openboox.app.resume.BookFolder
+import org.openboox.app.resume.ResumeSettings
+import java.util.concurrent.Executors
+
+class MainActivity : Activity() {
+    private val worker = Executors.newFixedThreadPool(2)
+    private var diagnosticsCancellation: CancellationSignal? = null
+    private var report: String? = null
+    private var readerStatus: Int? = null
+    private val resumeSettings by lazy { ResumeSettings(this) }
+    private val readerHistory by lazy { ReaderHistory(applicationContext) }
+    private val kindleWidget by lazy { KindleBookWidget(this) }
+    private val display by lazy { DisplaySettings(this) }
+    private lateinit var autoResume: Switch
+    private lateinit var useLastReader: Switch
+    private lateinit var usageStatus: TextView
+    private lateinit var usageAccess: Button
+
+    private lateinit var runDiagnostics: Button
+    private lateinit var diagnosticResult: TextView
+    private lateinit var shareReport: Button
+    private lateinit var pickBook: Button
+    private lateinit var readerResult: TextView
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(display.style)
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        applySystemInsets(findViewById(R.id.screen))
+
+        runDiagnostics = findViewById(R.id.run_diagnostics)
+        diagnosticResult = findViewById(R.id.diagnostic_result)
+        shareReport = findViewById(R.id.share_report)
+        pickBook = findViewById(R.id.pick_book)
+        readerResult = findViewById(R.id.reader_result)
+
+        runDiagnostics.setOnClickListener { diagnose() }
+        shareReport.setOnClickListener { report?.let(::share) }
+        pickBook.setOnClickListener { selectBook() }
+
+        autoResume = findViewById(R.id.auto_resume)
+        autoResume.setOnCheckedChangeListener { _, enabled ->
+            if (enabled != resumeSettings.enabled && !resumeSettings.setEnabled(enabled)) {
+                Toast.makeText(this, R.string.resume_boot_unknown, Toast.LENGTH_LONG).show()
+                updateResumeSettings()
+            }
+        }
+        findViewById<Button>(R.id.choose_book_folder).setOnClickListener { chooseBookFolder() }
+        findViewById<Button>(R.id.choose_start_app).setOnClickListener { openHomeSettings() }
+        useLastReader = findViewById(R.id.resume_use_last_reader)
+        usageStatus = findViewById(R.id.resume_usage_status)
+        usageAccess = findViewById(R.id.resume_usage_access)
+        useLastReader.setOnCheckedChangeListener { _, checked ->
+            if (checked != resumeSettings.useLastReader) {
+                resumeSettings.useLastReader = checked
+                updateResumeSettings()
+            }
+        }
+        usageAccess.setOnClickListener { openUsageAccess() }
+        showDisplaySettings()
+        updateKindleSetting()
+
+        savedInstanceState?.getString(STATE_REPORT)?.let(::showReport)
+        savedInstanceState?.getInt(STATE_READER_STATUS)?.takeIf { it != 0 }?.let(::showReaderStatus)
+    }
+
+    private fun showDisplaySettings() {
+        val fields = findViewById<LinearLayout>(R.id.display_settings)
+        val themes = listOf(R.string.theme_sage, R.string.theme_paper, R.string.theme_contrast, R.string.theme_warm)
+        fields.addView(label(getString(R.string.theme_label)))
+        fields.addView(options(themes.map(::getString), display.theme) { selected ->
+            if (selected != display.theme) {
+                display.theme = selected
+                recreate()
+            }
+        })
+        fields.addView(label(getString(R.string.start_tab)))
+        val tabs = listOf(getString(R.string.nav_reading), getString(R.string.nav_library))
+        fields.addView(options(tabs, if (display.libraryOnStart) 1 else 0) { selected ->
+            display.libraryOnStart = selected == 1
+        })
+        fields.addView(label(getString(R.string.start_delay)))
+        val delays = DisplaySettings.DELAYS
+        fields.addView(options(delays.map { resources.getQuantityString(R.plurals.start_delay_seconds, it, it) }, delays.indexOf(display.resumeDelay)) {
+            display.resumeDelay = delays[it]
+        })
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateResumeSettings()
+        updateKindleSetting()
+    }
+
+    private fun updateKindleSetting() {
+        val toggle = findViewById<Switch>(R.id.setting_kindle_cover)
+        toggle.setOnCheckedChangeListener(null)
+        toggle.isChecked = kindleWidget.isBound
+        toggle.visibility = if (toggle.isChecked || kindleWidget.available) View.VISIBLE else View.GONE
+        toggle.setOnCheckedChangeListener { _, show ->
+            if (show) kindleWidget.add() else kindleWidget.remove()
+            updateKindleSetting()
+        }
+    }
+
+    private fun updateResumeSettings() {
+        val folder = resumeSettings.folder
+        autoResume.isEnabled = folder != null || resumeSettings.useLastReader || resumeSettings.enabled
+        autoResume.isChecked = resumeSettings.enabled
+        useLastReader.isChecked = resumeSettings.useLastReader
+        if (resumeSettings.useLastReader) {
+            val hasAccess = readerHistory.hasUsageAccess
+            usageStatus.setText(if (hasAccess) R.string.resume_usage_allowed else R.string.resume_usage_optional)
+            usageStatus.visibility = View.VISIBLE
+            usageAccess.visibility = if (hasAccess) View.GONE else View.VISIBLE
+        } else {
+            usageStatus.visibility = View.GONE
+            usageAccess.visibility = View.GONE
+        }
+        val folderStatus = findViewById<TextView>(R.id.book_folder_status)
+        folderStatus.text = if (folder == null) {
+            getString(R.string.resume_folder_required)
+        } else {
+            getString(R.string.resume_folder_selected, BookFolder.name(folder))
+        }
+        findViewById<TextView>(R.id.start_app_status).setText(
+            if (resumeSettings.isDefaultHome) R.string.resume_home_selected else R.string.resume_home_required,
+        )
+    }
+
+    @Suppress("DEPRECATION")
+    private fun chooseBookFolder() {
+        val picker = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+            .putExtra(Intent.EXTRA_LOCAL_ONLY, true)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+        try {
+            startActivityForResult(picker, PICK_FOLDER)
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.picker_unavailable, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString(STATE_REPORT, report)
+        readerStatus?.let { outState.putInt(STATE_READER_STATUS, it) }
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onDestroy() {
+        diagnosticsCancellation?.cancel()
+        worker.shutdownNow()
+        super.onDestroy()
+    }
+
+    private fun diagnose() {
+        report = null
+        runDiagnostics.isEnabled = false
+        shareReport.visibility = View.GONE
+        diagnosticResult.setText(R.string.diagnostics_running)
+        diagnosticResult.visibility = View.VISIBLE
+        val cancellation = CancellationSignal()
+        diagnosticsCancellation = cancellation
+
+        worker.execute {
+            val result = try {
+                BooxDiagnostics(applicationContext).run(cancellation)
+            } catch (_: OperationCanceledException) {
+                return@execute
+            }
+            runOnUiThread {
+                if (isDestroyed || isFinishing) return@runOnUiThread
+                diagnosticsCancellation = null
+                runDiagnostics.isEnabled = true
+                showReport(result)
+            }
+        }
+    }
+
+    private fun showReport(text: String) {
+        report = text
+        diagnosticResult.text = text
+        diagnosticResult.visibility = View.VISIBLE
+        shareReport.visibility = View.VISIBLE
+    }
+
+    private fun share(text: String) {
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        try {
+            startActivity(Intent.createChooser(send, getText(R.string.share_report)))
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.share_unavailable, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun selectBook() {
+        try {
+            startActivityForResult(NeoReader.documentPicker(), PICK_DOCUMENT)
+        } catch (_: ActivityNotFoundException) {
+            showReaderStatus(R.string.picker_unavailable)
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (kindleWidget.handleActivityResult(requestCode, resultCode, data)) {
+            updateKindleSetting()
+            return
+        }
+        if (resultCode != RESULT_OK) return
+        if (requestCode == PICK_FOLDER) {
+            val tree = data?.data
+            if (tree == null || !resumeSettings.saveFolder(tree, data.flags)) {
+                Toast.makeText(this, R.string.resume_folder_invalid, Toast.LENGTH_LONG).show()
+            }
+            updateResumeSettings()
+            return
+        }
+        if (requestCode != PICK_DOCUMENT) return
+
+        val document = data?.data
+        if (document == null) {
+            showReaderStatus(R.string.reader_invalid_file)
+            return
+        }
+        inspectDocument(document)
+    }
+
+    private fun inspectDocument(document: Uri) {
+        pickBook.isEnabled = false
+        readerStatus = null
+        readerResult.setText(R.string.reader_checking_file)
+        readerResult.visibility = View.VISIBLE
+        worker.execute {
+            val mimeType = try {
+                NeoReader.documentMimeType(contentResolver, document)
+            } catch (_: RuntimeException) {
+                runOnUiThread { finishReaderTest(R.string.reader_file_error) }
+                return@execute
+            }
+            runOnUiThread {
+                if (isDestroyed || isFinishing) return@runOnUiThread
+                val result = if (mimeType == null) {
+                    R.string.reader_invalid_file
+                } else {
+                    NeoReader.launch(this, document, mimeType)
+                }
+                finishReaderTest(result)
+            }
+        }
+    }
+
+    private fun finishReaderTest(status: Int) {
+        if (isDestroyed || isFinishing) return
+        pickBook.isEnabled = true
+        showReaderStatus(status)
+    }
+
+    private fun showReaderStatus(status: Int) {
+        readerStatus = status
+        readerResult.setText(status)
+        readerResult.visibility = View.VISIBLE
+    }
+
+    private companion object {
+        const val PICK_DOCUMENT = 1
+        const val PICK_FOLDER = 2
+        const val STATE_REPORT = "report"
+        const val STATE_READER_STATUS = "readerStatus"
+    }
+}

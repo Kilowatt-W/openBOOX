@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="de">
+    <string name="stats_period">Zeitraum</string>
+    <string name="stats_today">Tag</string>
+    <string name="stats_week">Woche</string>
+    <string name="stats_month">Monat</string>
+    <string name="stats_year">Jahr</string>
+    <string name="stats_all">Gesamt</string>
+    <string name="stats_previous">Vorheriger Zeitraum</string>
+    <string name="stats_next">Nächster Zeitraum</string>
+    <string name="stats_previous_symbol">‹</string>
+    <string name="stats_next_symbol">›</string>
+    <string name="stats_date_range">%1$s – %2$s</string>
+    <string name="stats_loading">Lesestatistik wird geladen …</string>
+    <string name="stats_error">Die Lesestatistik konnte nicht geladen werden.</string>
+    <string name="stats_boox">BOOX-Lesestatistik</string>
+    <string name="stats_boox_unavailable">Die BOOX-Lesedaten sind auf diesem Gerät momentan nicht verfügbar.</string>
+    <string name="stats_read_time">Lesezeit</string>
+    <string name="stats_pages">Erfasste Leseseiten</string>
+    <string name="stats_books_read">Bücher mit Leseaktivität</string>
+    <string name="stats_books_finished">Abgeschlossene Bücher</string>
+    <string name="stats_annotations">Anmerkungen</string>
+    <string name="stats_days_read">Aktive Lesetage</string>
+    <string name="stats_daily_average">Ø je aktivem Lesetag</string>
+    <string name="stats_streak">Meiste Lesetage in Folge</string>
+    <string name="stats_best_day">Längster Lesetag</string>
+    <string name="stats_best_value">%1$s · %2$s</string>
+    <string name="stats_chart">Leseverlauf</string>
+    <string name="stats_chart_value">%1$s · %2$s S.</string>
+    <string name="stats_app_time">Zeit in Lese-Apps</string>
+    <string name="stats_app_empty">Für diesen Zeitraum liegt keine App-Zeit vor.</string>
+    <string name="stats_app_help">Android-Vordergrundzeit für Kindle und KOReader, einschließlich Bibliothek und Menüs.</string>
+    <string name="stats_library_total">Bücher gesamt</string>
+    <string name="stats_duration_seconds">%1$d s</string>
+    <string name="stats_duration_minutes">%1$d min</string>
+    <string name="stats_duration_hours">%1$d h %2$d min</string>
+</resources>

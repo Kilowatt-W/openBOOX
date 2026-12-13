@@ -1,0 +1,17 @@
+/.gradle/
+/.kotlin/
+**/build/
+/local.properties
+/.idea/
+*.iml
+
+# Lokale Konfiguration, Signaturschlüssel und APKs
+.env
+.env.*
+/signing.properties
+/keystore.properties
+*.jks
+*.keystore
+*.apk
+*.aab
+*.apks

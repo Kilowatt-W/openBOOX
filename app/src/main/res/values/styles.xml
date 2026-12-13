@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="booxPanel" format="color" />
+    <color name="paper">#F9F9F4</color>
+    <color name="ink">#202822</color>
+    <color name="sage">#405B4C</color>
+
+    <style name="Theme.OpenBoox" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="booxPanel">#E3E9DF</item>
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:colorAccent">@color/sage</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="android:statusBarColor">@color/paper</item>
+        <item name="android:navigationBarColor">@color/paper</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+    <style name="Theme.OpenBoox.Paper" parent="Theme.OpenBoox">
+        <item name="booxPanel">#EBEBEB</item>
+        <item name="android:windowBackground">#FFFFFF</item>
+        <item name="android:statusBarColor">#FFFFFF</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:colorAccent">#323232</item>
+        <item name="android:textColorPrimary">#171717</item>
+    </style>
+    <style name="Theme.OpenBoox.Contrast" parent="Theme.OpenBoox.Paper">
+        <item name="booxPanel">#E1E1E1</item>
+        <item name="android:colorAccent">#080808</item>
+        <item name="android:textColorPrimary">#080808</item>
+    </style>
+    <style name="Theme.OpenBoox.Warm" parent="Theme.OpenBoox">
+        <item name="booxPanel">#EDE2CE</item>
+        <item name="android:windowBackground">#FBF5EA</item>
+        <item name="android:statusBarColor">#FBF5EA</item>
+        <item name="android:navigationBarColor">#FBF5EA</item>
+        <item name="android:colorAccent">#63472E</item>
+        <item name="android:textColorPrimary">#2D241C</item>
+    </style>
+
+    <style name="BooxNav">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_margin">2dp</item>
+        <item name="android:background">@drawable/nav_background</item>
+        <item name="android:padding">2dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+</resources>

@@ -1,0 +1,723 @@
+package org.openboox.app
+
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.app.AlertDialog
+import android.app.KeyguardManager
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.os.CancellationSignal
+import android.os.Handler
+import android.os.Looper
+import android.os.OperationCanceledException
+import android.provider.DocumentsContract
+import android.view.KeyEvent
+import android.view.View
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.TextView
+import android.widget.Toast
+import org.openboox.app.boox.BooxAnnotations
+import org.openboox.app.boox.BooxReadingStatistics
+import org.openboox.app.boox.NeoReader
+import org.openboox.app.library.Book
+import org.openboox.app.library.BookIndex
+import org.openboox.app.library.LibraryImports
+import org.openboox.app.library.LibraryPreferences
+import org.openboox.app.library.LibrarySnapshot
+import org.openboox.app.library.LibraryStore
+import org.openboox.app.library.ReadingList
+import org.openboox.app.library.SeriesCollections
+import org.openboox.app.reader.KindleBookWidget
+import org.openboox.app.reader.ReaderHistory
+import org.openboox.app.reader.ReadingApps
+import org.openboox.app.resume.BookFolder
+import org.openboox.app.resume.LatestBook
+import org.openboox.app.resume.ResumeSettings
+import org.openboox.app.statistics.ReaderAppStatistics
+import org.openboox.app.statistics.ReadingEvent
+import org.openboox.app.statistics.ReadingStatistics
+import org.openboox.app.statistics.StatisticsPane
+import org.openboox.app.statistics.StatisticsPeriod
+import org.openboox.app.statistics.StatisticsSelection
+import org.openboox.app.transfer.AnnotationExport
+import java.io.File
+import java.io.IOException
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.concurrent.Executors
+
+class HomeActivity : Activity() {
+    private val readerWorker = Executors.newSingleThreadExecutor()
+    private val statisticsWorker = Executors.newSingleThreadExecutor()
+    private val libraryWorker = Executors.newSingleThreadExecutor()
+    private val annotationWorker = Executors.newSingleThreadExecutor()
+    private val handler = Handler(Looper.getMainLooper())
+    private val settings by lazy { ResumeSettings(this) }
+    private val readerHistory by lazy { ReaderHistory(applicationContext) }
+    private val kindleWidget by lazy { KindleBookWidget(this) }
+    private val appStatistics by lazy { ReaderAppStatistics(applicationContext) }
+    private val display by lazy { DisplaySettings(this) }
+    private val preferences by lazy { LibraryPreferences(this) }
+    private val store by lazy { LibraryStore(applicationContext) }
+    private val index by lazy { BookIndex(applicationContext, store) }
+    private val imports by lazy { LibraryImports(contentResolver) }
+    private var catalog: CalibreDialog? = null
+    private var wifiImport: WifiImportDialog? = null
+    private var pendingImport: ImportMode? = null
+    private var pendingExport: File? = null
+    private var preparingExport = false
+
+    private val startLookup = Runnable { openLatest() }
+    private var lookup: CancellationSignal? = null
+    private var scan: CancellationSignal? = null
+    private var indexedFolder: Uri? = null
+    private var snapshot = LibrarySnapshot(emptyList(), emptyList())
+    private var screen = Screen.READING
+    private var collectionMode = CollectionMode.FOLDERS
+    private var visibleReader: String? = null
+    private var readerRefresh = 0
+    private var search = ""
+    private var libraryPane: LibraryPane? = null
+    private var appsPane: AppsPane? = null
+    private var statisticsPane: StatisticsPane? = null
+    private var statisticsQuery: CancellationSignal? = null
+    private var statisticsSelection = StatisticsSelection(StatisticsPeriod.WEEK, LocalDate.now())
+    private var themeId = 0
+
+    private lateinit var body: FrameLayout
+    private lateinit var status: TextView
+    private lateinit var cancel: Button
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        themeId = display.theme
+        setTheme(display.style)
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_home)
+        applySystemInsets(findViewById(R.id.home_screen))
+        body = findViewById(R.id.screen_content)
+        status = findViewById(R.id.home_status)
+        cancel = findViewById(R.id.cancel_resume)
+        findViewById<TextView>(R.id.home_version).text = BuildConfig.VERSION_NAME
+
+        cancel.setOnClickListener { cancelResume() }
+        findViewById<Button>(R.id.open_setup).setOnClickListener { openSettings() }
+        for (page in Screen.entries) {
+            findViewById<Button>(page.button).setOnClickListener { show(page) }
+        }
+        search = savedInstanceState?.getString(STATE_SEARCH).orEmpty()
+        collectionMode = savedInstanceState?.getInt(STATE_COLLECTION_MODE, -1)?.let(CollectionMode.entries::getOrNull)
+            ?: CollectionMode.FOLDERS
+        pendingImport = savedInstanceState?.getInt(STATE_IMPORT, -1)?.let(ImportMode.entries::getOrNull)
+        pendingExport = savedInstanceState?.getString(STATE_EXPORT)?.let { File(cacheDir, it) }
+        val period = savedInstanceState?.getInt(STATE_STATS_PERIOD, -1)?.let(StatisticsPeriod.entries::getOrNull)
+        val day = savedInstanceState?.getLong(STATE_STATS_DAY)
+        if (period != null && day != null) statisticsSelection = StatisticsSelection(period, LocalDate.ofEpochDay(day))
+        screen = savedInstanceState?.getInt(STATE_SCREEN)?.let(Screen.entries::getOrNull)
+            ?: if (display.libraryOnStart) Screen.LIBRARY else Screen.READING
+        show(screen)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString(STATE_SEARCH, search)
+        outState.putInt(STATE_SCREEN, screen.ordinal)
+        outState.putInt(STATE_COLLECTION_MODE, collectionMode.ordinal)
+        outState.putInt(STATE_IMPORT, pendingImport?.ordinal ?: -1)
+        outState.putString(STATE_EXPORT, pendingExport?.name)
+        outState.putInt(STATE_STATS_PERIOD, statisticsSelection.period.ordinal)
+        outState.putLong(STATE_STATS_DAY, statisticsSelection.anchor.toEpochDay())
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        kindleWidget.startListening()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (display.theme != themeId) {
+            recreate()
+            return
+        }
+        refreshVisibleReader()
+        if (screen == Screen.READING) show(Screen.READING)
+        refresh()
+        if (screen == Screen.STATISTICS) {
+            loadStatistics(statisticsSelection)
+        } else {
+            statisticsWorker.execute {
+                if (readerHistory.hasUsageAccess) appStatistics.capture(System.currentTimeMillis(), ZoneId.systemDefault())
+            }
+        }
+        appsPane?.refresh()
+        if (hasWindowFocus()) scheduleResume()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) scheduleResume()
+    }
+
+    override fun onPause() {
+        clearResume()
+        super.onPause()
+    }
+
+    override fun onStop() {
+        kindleWidget.stopListening()
+        wifiImport?.close()
+        wifiImport = null
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        scan?.cancel()
+        statisticsQuery?.cancel()
+        catalog?.close()
+        annotationWorker.shutdown()
+        if (isFinishing) pendingExport?.delete()
+        readerWorker.shutdownNow()
+        statisticsWorker.execute {
+            libraryWorker.execute { store.close() }
+            libraryWorker.shutdown()
+        }
+        statisticsWorker.shutdown()
+        super.onDestroy()
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        val page = libraryPane
+        if (page != null) {
+            when (keyCode) {
+                KeyEvent.KEYCODE_PAGE_UP -> if (page.turnPage(false)) return true
+                KeyEvent.KEYCODE_PAGE_DOWN -> if (page.turnPage(true)) return true
+            }
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    private fun openSettings() {
+        cancelResume()
+        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    private fun show(target: Screen) {
+        screen = target
+        for (page in Screen.entries) findViewById<Button>(page.button).isSelected = page == target
+        libraryPane = null
+        appsPane = null
+        statisticsQuery?.cancel()
+        statisticsQuery = null
+        statisticsPane = null
+        body.removeAllViews()
+        val content = when (target) {
+            Screen.READING -> ReadingPane(
+                this, ::details, ::openBook, { show(Screen.LIBRARY) }, ::openReaderApp,
+                kindleWidget,
+            ).create(snapshot.books, settings.folder != null, visibleReader)
+            Screen.LIBRARY -> LibraryPane(this, preferences, search, { search = it }, { refresh() }, ::chooseImport, ::details)
+                .also { pane ->
+                    libraryPane = pane
+                    pane.replace(snapshot.books, scan != null)
+                }.root
+            Screen.COLLECTIONS -> CollectionsPane(
+                context = this, snapshot = snapshot, initialMode = collectionMode,
+                onModeChanged = { collectionMode = it }, showBook = ::details,
+                createList = ::createReadingList, deleteList = ::deleteReadingList,
+                preferences = preferences, hasFolder = settings.folder != null, loading = scan != null,
+                refresh = ::refresh, chooseFolder = ::openSettings,
+            ).root
+            Screen.STATISTICS -> StatisticsPane(this, statisticsSelection, ::loadStatistics, ::openUsageAccess)
+                .also {
+                    statisticsPane = it
+                    it.showLibrary(snapshot.books)
+                    loadStatistics(statisticsSelection)
+                }.root
+            Screen.APPS -> AppsPane(this) { packageName ->
+                cancelResume()
+                rememberReader(packageName)
+            }.also { appsPane = it }.create()
+        }
+        body.addView(content, FrameLayout.LayoutParams(-1, -1))
+    }
+
+    private fun renderSnapshot() {
+        when (screen) {
+            Screen.LIBRARY -> libraryPane?.replace(snapshot.books, scan != null)
+            Screen.READING, Screen.COLLECTIONS -> show(screen)
+            Screen.STATISTICS -> statisticsPane?.showLibrary(snapshot.books)
+            Screen.APPS -> Unit
+        }
+    }
+
+    private fun loadStatistics(selection: StatisticsSelection) {
+        statisticsSelection = selection
+        statisticsQuery?.cancel()
+        val request = CancellationSignal()
+        statisticsQuery = request
+        statisticsPane?.showLoading(selection)
+        statisticsWorker.execute {
+            if (request.isCanceled) return@execute
+            val data = try {
+                val zone = ZoneId.systemDefault()
+                val now = System.currentTimeMillis()
+                val window = selection.window()
+                val start = window.startMillis(zone)
+                val end = minOf(now, window.endMillis(zone))
+                val access = readerHistory.hasUsageAccess
+                if (access) appStatistics.capture(now, zone)
+                val rows = BooxReadingStatistics.read(contentResolver,
+                    maxOf(0L, start - ReadingStatistics.MAX_RECORD_DURATION), end, request)
+                val manual = store.manualCompletions(start, end).map { (uri, time) ->
+                    val path = BooxReadingStatistics.bookKey(BookFolder.localFile(this, uri)?.absolutePath)
+                    ReadingEvent(path ?: uri.toString(), time, ReadingEvent.Kind.FINISHED)
+                }
+                request.throwIfCanceled()
+                ReadingStatistics.calculate(rows, manual, appStatistics.saved(), access, window, now, zone)
+            } catch (_: OperationCanceledException) {
+                return@execute
+            } catch (_: RuntimeException) {
+                null
+            }
+            runOnUiThread {
+                if (statisticsQuery !== request || isDestroyed) return@runOnUiThread
+                statisticsQuery = null
+                statisticsPane?.showResult(data)
+            }
+        }
+    }
+
+    private fun chooseImport() {
+        cancelResume()
+        AlertDialog.Builder(this).setTitle(R.string.library_import)
+            .setItems(ImportMode.entries.map { getString(it.label) }.toTypedArray()) { _, position ->
+                startImport(ImportMode.entries[position])
+            }.setNegativeButton(android.R.string.cancel, null).show()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun startImport(mode: ImportMode) {
+        val folder = settings.writableFolder
+        if (folder != null) {
+            openImport(mode, folder)
+            return
+        }
+        AlertDialog.Builder(this).setTitle(R.string.library_import)
+            .setMessage(R.string.import_need_folder)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.import_select_folder) { _, _ ->
+                val picker = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+                    .putExtra(Intent.EXTRA_LOCAL_ONLY, true)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+                        Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+                settings.folder?.let { picker.putExtra(DocumentsContract.EXTRA_INITIAL_URI, it) }
+                try {
+                    pendingImport = mode
+                    startActivityForResult(picker, PICK_IMPORT_FOLDER)
+                } catch (_: ActivityNotFoundException) {
+                    pendingImport = null
+                    Toast.makeText(this, R.string.picker_unavailable, Toast.LENGTH_LONG).show()
+                }
+            }.show()
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == PICK_ANNOTATION_EXPORT) {
+            finishAnnotationExport(data?.data?.takeIf { resultCode == RESULT_OK })
+            return
+        }
+        if (requestCode != PICK_IMPORT_FOLDER) return
+        val mode = pendingImport
+        pendingImport = null
+        if (resultCode != RESULT_OK || mode == null) return
+        val tree = data?.data
+        if (tree == null || data.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION == 0 ||
+            !settings.saveFolder(tree, data.flags) || settings.writableFolder != tree) {
+            Toast.makeText(this, R.string.import_need_folder, Toast.LENGTH_LONG).show()
+            return
+        }
+        refresh()
+        openImport(mode, tree)
+    }
+
+    private fun openImport(mode: ImportMode, folder: Uri) {
+        when (mode) {
+            ImportMode.WIFI -> {
+                wifiImport?.close()
+                wifiImport = WifiImportDialog(this, folder, imports) { refreshAfterImport(folder) }
+                    .also(WifiImportDialog::show)
+            }
+            ImportMode.CALIBRE -> {
+                catalog?.close()
+                catalog = CalibreDialog(this, folder, imports) { refreshAfterImport(folder) }.also(CalibreDialog::show)
+            }
+        }
+    }
+
+    private fun refreshAfterImport(folder: Uri) {
+        if (isDestroyed || folder != settings.folder) return
+        scan?.cancel()
+        scan = null
+        refresh()
+    }
+
+    private fun refresh() {
+        val folder = settings.folder
+        if (folder != indexedFolder) {
+            scan?.cancel()
+            scan = null
+            indexedFolder = folder
+            snapshot = LibrarySnapshot(emptyList(), emptyList())
+        }
+        if (folder == null) {
+            renderSnapshot()
+            return
+        }
+        if (scan != null) return
+
+        val request = CancellationSignal()
+        scan = request
+        renderSnapshot()
+        libraryWorker.execute {
+            try {
+                val cached = store.snapshot(folder)
+                runOnUiThread {
+                    if (scan !== request || isDestroyed) return@runOnUiThread
+                    snapshot = cached
+                    renderSnapshot()
+                }
+                finishScan(request, index.refresh(folder, request))
+            } catch (_: OperationCanceledException) {
+                finishScan(request, null, cancelled = true)
+            } catch (_: RuntimeException) {
+                finishScan(request, null)
+            }
+        }
+    }
+
+    private fun finishScan(request: CancellationSignal, data: LibrarySnapshot?, cancelled: Boolean = false) {
+        runOnUiThread {
+            if (scan !== request || isDestroyed) return@runOnUiThread
+            scan = null
+            if (data != null) snapshot = data
+            renderSnapshot()
+            if (data == null && !cancelled) {
+                Toast.makeText(this, R.string.library_index_failed, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun details(book: Book): Unit = BookDetails(
+        this, snapshot.lists, ::openBook, ::openBookWith,
+        { item, favorite -> changeLibrary { store.setFavorite(item.file.uri, favorite) } },
+        { item, state -> changeLibrary { store.setReadingState(item.file.uri, state) } },
+        { item, lists -> changeLibrary { store.setMembership(item.file.uri, lists) } },
+        { SeriesCollections.next(it, snapshot.books) }, { details(it) },
+        { item, series ->
+            changeLibrary(onComplete = {
+                snapshot.books.firstOrNull { it.file.uri == item.file.uri }?.let { details(it) }
+            }) { store.setSeries(item.file.uri, series) }
+        },
+        ::chooseAnnotationExport,
+    ).show(book)
+
+    private fun chooseAnnotationExport(book: Book) {
+        cancelResume()
+        if (preparingExport || pendingExport != null) return
+        val formats = AnnotationExport.Format.entries
+        AlertDialog.Builder(this).setTitle(R.string.annotation_export)
+            .setItems(formats.map { getString(it.label) }.toTypedArray()) { _, position ->
+                prepareAnnotationExport(book, formats[position])
+            }.setNegativeButton(android.R.string.cancel, null).show()
+    }
+
+    private fun prepareAnnotationExport(book: Book, format: AnnotationExport.Format) {
+        val folder = settings.folder ?: return
+        preparingExport = true
+        annotationWorker.execute {
+            val result = runCatching {
+                val notes = BooxAnnotations.read(applicationContext, folder, book.file.uri)
+                if (notes.isEmpty()) return@runCatching null
+                val file = File.createTempFile("annotation-", ".tmp", cacheDir)
+                try {
+                    file.bufferedWriter(Charsets.UTF_8).use { AnnotationExport.write(it, format, book, notes) }
+                    file
+                } catch (error: Exception) {
+                    file.delete()
+                    throw error
+                }
+            }
+            runOnUiThread {
+                preparingExport = false
+                if (isDestroyed || isFinishing) {
+                    result.getOrNull()?.delete()
+                } else {
+                    result.fold({ file ->
+                        if (file == null) Toast.makeText(this, R.string.annotation_empty, Toast.LENGTH_LONG).show()
+                        else pickAnnotationDestination(file, book, format)
+                    }, {
+                        Toast.makeText(this, R.string.annotation_unavailable, Toast.LENGTH_LONG).show()
+                    })
+                }
+            }
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun pickAnnotationDestination(file: File, book: Book, format: AnnotationExport.Format) {
+        pendingExport = file
+        val picker = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+            .setType(format.mime)
+            .putExtra(Intent.EXTRA_TITLE, LibraryImports.filename(book.title, "Anmerkungen") + "." + format.extension)
+        try {
+            startActivityForResult(picker, PICK_ANNOTATION_EXPORT)
+        } catch (_: ActivityNotFoundException) {
+            finishAnnotationExport(null)
+            Toast.makeText(this, R.string.picker_unavailable, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun finishAnnotationExport(destination: Uri?) {
+        val prepared = pendingExport
+        pendingExport = null
+        if (destination == null) {
+            prepared?.delete()
+            return
+        }
+        if (prepared == null || !prepared.isFile) {
+            Toast.makeText(this, R.string.annotation_failed, Toast.LENGTH_LONG).show()
+            return
+        }
+        annotationWorker.execute {
+            val saved = try {
+                contentResolver.openOutputStream(destination, "w")?.use { output ->
+                    prepared.inputStream().use { it.copyTo(output) }
+                } ?: throw IOException("No export destination")
+                true
+            } catch (_: Exception) {
+                false
+            } finally {
+                prepared.delete()
+            }
+            runOnUiThread {
+                if (!isDestroyed) {
+                    Toast.makeText(this, if (saved) R.string.annotation_written else R.string.annotation_failed,
+                        Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    private fun openBook(book: Book) {
+        cancelResume()
+        if (launch(book.file.uri, book.file.mime) != R.string.reader_request_sent) {
+            status.visibility = View.VISIBLE
+        }
+    }
+
+    private fun openBookWith(book: Book) {
+        cancelResume()
+        val document = book.file.uri
+        val mime = book.file.mime
+        val readers = ReadingApps.compatibleWith(this, document, mime)
+        if (readers.isEmpty()) {
+            finishResume(R.string.reader_external_unavailable)
+            return
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.book_open_with)
+            .setItems(readers.map(ReadingApps.Reader::name).toTypedArray()) { _, position ->
+                val reader = readers[position]
+                if (reader.component.packageName == NeoReader.PACKAGE_NAME) {
+                    launch(document, mime)
+                } else {
+                    val result = ReadingApps.launch(this, document, mime, reader)
+                    if (result == R.string.reader_external_requested) {
+                        rememberReader(reader.component.packageName)
+                        changeLibrary { store.rememberOpened(document) }
+                    }
+                    finishResume(result)
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun createReadingList(name: String) = changeLibrary {
+        if (!store.createList(name)) {
+            runOnUiThread { Toast.makeText(this, R.string.collection_exists, Toast.LENGTH_SHORT).show() }
+        }
+    }
+
+    private fun deleteReadingList(list: ReadingList) = changeLibrary { store.deleteList(list.id) }
+
+    private fun changeLibrary(onComplete: () -> Unit = {}, change: () -> Unit) {
+        val folder = indexedFolder ?: return
+        libraryWorker.execute {
+            try {
+                change()
+                val updated = store.snapshot(folder)
+                runOnUiThread {
+                    if (isDestroyed || folder != indexedFolder) return@runOnUiThread
+                    snapshot = updated
+                    renderSnapshot()
+                    onComplete()
+                }
+            } catch (_: RuntimeException) {
+                runOnUiThread {
+                    if (!isDestroyed) Toast.makeText(this, R.string.library_save_failed, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    private fun launch(document: Uri, mime: String): Int {
+        val result = NeoReader.launch(this, document, mime)
+        if (result == R.string.reader_request_sent) {
+            rememberReader(NeoReader.PACKAGE_NAME)
+            changeLibrary { store.rememberOpened(document) }
+        }
+        finishResume(result)
+        return result
+    }
+
+    private fun refreshVisibleReader() {
+        val request = ++readerRefresh
+        if (!settings.useLastReader) {
+            updateVisibleReader(null)
+            return
+        }
+        readerWorker.execute {
+            val reader = readerHistory.latest()
+            runOnUiThread {
+                if (!isDestroyed && request == readerRefresh) updateVisibleReader(reader)
+            }
+        }
+    }
+
+    private fun updateVisibleReader(packageName: String?) {
+        val external = packageName?.takeIf { ReadingApps.resumeLabel(it) != null }
+        if (visibleReader == external) return
+        visibleReader = external
+        if (screen == Screen.READING) show(Screen.READING)
+    }
+
+    private fun rememberReader(packageName: String) {
+        if (settings.useLastReader && readerHistory.remember(packageName)) {
+            readerRefresh++
+            updateVisibleReader(packageName)
+        }
+    }
+
+    private fun openReaderApp(packageName: String) {
+        cancelResume()
+        reopenReaderApp(packageName)
+    }
+
+    private fun reopenReaderApp(packageName: String) {
+        val result = ReadingApps.reopen(this, packageName)
+        if (result == R.string.reader_external_requested) rememberReader(packageName)
+        finishResume(result)
+    }
+
+    private fun scheduleResume() {
+        if (!canOpen() || cancel.visibility == View.VISIBLE || !settings.hasPendingBoot) return
+        val delay = display.resumeDelay
+        setBusy(resources.getQuantityString(R.plurals.resume_countdown_seconds, delay, delay))
+        handler.postDelayed(startLookup, delay * 1000L)
+    }
+
+    private fun openLatest() {
+        if (!canOpen()) {
+            clearResume()
+            return
+        }
+        val folder = settings.folder
+        val useLastReader = settings.useLastReader
+        val cancellation = CancellationSignal()
+        lookup = cancellation
+        setBusy(getString(if (useLastReader) R.string.resume_reader_checking else R.string.resume_checking))
+        readerWorker.execute {
+            val lastReader = if (useLastReader) readerHistory.latest() else null
+            if (lastReader != null && lastReader != NeoReader.PACKAGE_NAME) {
+                completeLookup(cancellation) { reopenReaderApp(lastReader) }
+                return@execute
+            }
+            val result = try {
+                if (folder == null) LatestBook.Result.Unavailable(R.string.resume_folder_required)
+                else LatestBook.find(applicationContext, folder, cancellation)
+            } catch (_: OperationCanceledException) {
+                return@execute
+            }
+            completeLookup(cancellation) {
+                when (result) {
+                    is LatestBook.Result.Found -> launch(result.uri, result.mimeType)
+                    is LatestBook.Result.Unavailable -> finishResume(result.message)
+                }
+            }
+        }
+    }
+
+    private fun completeLookup(cancellation: CancellationSignal, open: () -> Unit) {
+        runOnUiThread {
+            if (lookup !== cancellation || isDestroyed || isFinishing) return@runOnUiThread
+            lookup = null
+            if (canOpen() && settings.claimBoot()) open() else finishResume(R.string.resume_cancelled)
+        }
+    }
+
+    private fun canOpen(): Boolean =
+        hasWindowFocus() && !getSystemService(KeyguardManager::class.java).isKeyguardLocked
+
+    private fun cancelResume() {
+        if (cancel.visibility == View.VISIBLE) settings.claimBoot()
+        clearResume()
+    }
+
+    private fun clearResume() {
+        handler.removeCallbacks(startLookup)
+        lookup?.cancel()
+        lookup = null
+        if (cancel.visibility == View.VISIBLE) finishResume(R.string.resume_cancelled)
+    }
+
+    private fun setBusy(message: String) {
+        status.text = message
+        status.visibility = View.VISIBLE
+        cancel.visibility = View.VISIBLE
+    }
+
+    private fun finishResume(message: Int) {
+        status.setText(message)
+        val opened = message == R.string.reader_request_sent || message == R.string.reader_external_requested
+        status.visibility = if (opened) View.GONE else View.VISIBLE
+        cancel.visibility = View.GONE
+    }
+
+    private enum class Screen(val button: Int) {
+        READING(R.id.nav_reading), LIBRARY(R.id.nav_library), COLLECTIONS(R.id.nav_collections), APPS(R.id.nav_apps),
+        STATISTICS(R.id.nav_statistics),
+    }
+
+    private enum class ImportMode(val label: Int) {
+        CALIBRE(R.string.import_calibre),
+        WIFI(R.string.import_wifi),
+    }
+
+    private companion object {
+        const val PICK_IMPORT_FOLDER = 20
+        const val PICK_ANNOTATION_EXPORT = 21
+        const val STATE_EXPORT = "pendingAnnotationExport"
+        const val STATE_IMPORT = "pendingImport"
+        const val STATE_SEARCH = "search"
+        const val STATE_COLLECTION_MODE = "collectionMode"
+        const val STATE_STATS_PERIOD = "statisticsPeriod"
+        const val STATE_STATS_DAY = "statisticsDay"
+        const val STATE_SCREEN = "screen"
+    }
+}

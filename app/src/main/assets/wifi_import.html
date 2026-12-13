@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>openBOOX WLAN-Import</title>
+  <style>
+    body { font: 1rem/1.5 system-ui, sans-serif; color: #24281e; background: #f5f6ef; margin: 0; }
+    main { max-width: 40rem; margin: 5vh auto; padding: 1.5rem; }
+    label { display: block; font-weight: 600; margin-top: 1rem; }
+    input { display: block; width: 100%; margin-top: .35rem; padding: .3rem 0; font: inherit; }
+    button { font: inherit; background: #33452d; color: white; border: 0; border-radius: .25rem; padding: .6rem 1rem; margin-top: 1rem; }
+    button:disabled { opacity: .55; } li { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Bücher an openBOOX senden</h1>
+    <p>Wähle EPUBs, PDFs oder einen ganzen Ordner. Beim Ordnerimport bleiben Unterordner erhalten.</p>
+    <label>Einzelne Bücher <input id="files" type="file" accept=".epub,.pdf" multiple></label>
+    <label>Ordner <input id="folder" type="file" webkitdirectory multiple></label>
+    <button id="send" type="button">Übertragen</button>
+    <p id="status" role="status" aria-live="polite"></p>
+    <ul id="errors"></ul>
+  </main>
+  <script>
+    const files = document.getElementById('files');
+    const folder = document.getElementById('folder');
+    const send = document.getElementById('send');
+    const statusText = document.getElementById('status');
+    const errors = document.getElementById('errors');
+
+    send.addEventListener('click', async () => {
+      const books = [...files.files, ...folder.files].filter(file => /\.(epub|pdf)$/i.test(file.name));
+      errors.replaceChildren();
+      if (!books.length) {
+        statusText.textContent = 'Wähle mindestens ein EPUB oder PDF.';
+        return;
+      }
+      files.disabled = folder.disabled = send.disabled = true;
+      let imported = 0;
+      let skipped = 0;
+      let failed = 0;
+      for (const [index, file] of books.entries()) {
+        const path = file.webkitRelativePath || file.name;
+        statusText.textContent = 'Übertrage ' + (index + 1) + ' von ' + books.length + ' …';
+        try {
+          const result = await fetch(location.pathname + '/book?path=' + encodeURIComponent(path), {
+            method: 'POST', body: file
+          });
+          if (result.status === 201) imported++;
+          else if (result.status === 409) skipped++;
+          else throw new Error(String(result.status));
+        } catch {
+          failed++;
+          const item = document.createElement('li');
+          item.textContent = 'Übertragung fehlgeschlagen · ' + path;
+          errors.append(item);
+        }
+      }
+      try {
+        await fetch(location.pathname + '/done', { method: 'POST', body: '' });
+      } catch {
+        // Completed uploads are also indexed when the session is closed on the reader.
+      }
+      statusText.textContent = imported + ' übertragen · ' + skipped + ' bereits vorhanden · ' + failed + ' fehlgeschlagen';
+      files.value = folder.value = '';
+      files.disabled = folder.disabled = send.disabled = false;
+    });
+  </script>
+</body>
+</html>
