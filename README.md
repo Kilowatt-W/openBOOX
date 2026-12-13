@@ -4,6 +4,8 @@ Deutsch · [English](README.en.md)
 
 openBOOX ist eine lokale Android-App für BOOX-E-Reader. Sie soll das Weiterlesen nach dem Einschalten vereinfachen und Bücher unter anderem nach letzter Lektüre und letzter Änderung sortieren. Die installierten Lese-Apps verwalten die Leseposition. Das erste Zielgerät ist das **BOOX Go Color 7 Gen II**.
 
+**[APK v0.2.7 herunterladen](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.7/openBOOX-0.2.7.apk)** · [Versionshinweise](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.7)
+
 ## Screenshots
 
 Die Screenshots zeigen die Android-App in einer Testumgebung mit fiktiven Büchern und Beispieldaten zur Lektüre.

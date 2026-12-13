@@ -4,6 +4,8 @@
 
 openBOOX is an Android launcher and local EPUB/PDF library for BOOX e-readers and tablets. It can return you to your last reading app after a reboot, organize local books into collections, and display BOOX reading statistics. The primary test device is the **BOOX Go Color 7 Gen II** with firmware **4.3.1**.
 
+**[Download APK v0.2.7](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.7/openBOOX-0.2.7.apk)** · [Release notes](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.7)
+
 ## Screenshots
 
 These screenshots show the Android app in a test environment with fictional books and sample reading activity.
