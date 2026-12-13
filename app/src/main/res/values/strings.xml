@@ -25,13 +25,13 @@
     <string name="provider_error">Abfrage fehlgeschlagen (%1$s)</string>
 
     <string name="reader_test">NeoReader testen</string>
-    <string name="reader_test_description">Wähle ein lokales EPUB oder PDF. Prüfe danach, ob NeoReader das Buch an der erwarteten Stelle öffnet.</string>
-    <string name="pick_book">EPUB oder PDF auswählen</string>
+    <string name="reader_test_description">Wähle ein lokales EPUB, PDF, CBZ oder CBR. Prüfe danach, ob NeoReader das Buch an der erwarteten Stelle öffnet.</string>
+    <string name="pick_book">EPUB, PDF, CBZ oder CBR auswählen</string>
     <string name="picker_unavailable">Androids Dokumentauswahl ist nicht verfügbar.</string>
     <string name="reader_request_sent">Öffnen an NeoReader übergeben. Buch und Leseposition bitte im Reader prüfen.</string>
     <string name="reader_no_handler">NeoReader nimmt diese Dokument-URI über Androids Öffnen-Aktion nicht an.</string>
     <string name="reader_access_denied">Android hat den Start oder die Lesefreigabe verweigert.</string>
-    <string name="reader_invalid_file">Das ausgewählte Dokument ist kein unterstütztes EPUB oder PDF.</string>
+    <string name="reader_invalid_file">Das ausgewählte Dokument hat kein unterstütztes Dateiformat.</string>
     <string name="reader_checking_file">Dokumenttyp wird geprüft …</string>
     <string name="reader_file_error">Das ausgewählte Dokument konnte nicht geprüft werden.</string>
     <string name="resume_title">Automatisch weiterlesen</string>
@@ -47,7 +47,7 @@
     <string name="resume_enabled">Nach einem Neustart automatisch weiterlesen</string>
     <string name="resume_use_last_reader">Letzte Lese-App verwenden</string>
     <string name="resume_usage_allowed">openBOOX erkennt auch außerhalb von openBOOX geöffnete Lese-Apps.</string>
-    <string name="resume_usage_optional">openBOOX merkt sich Starts von Kindle, NeoReader und KOReader aus openBOOX. Mit Nutzungszugriff erkennt es auch außerhalb von openBOOX geöffnete Lese-Apps.</string>
+    <string name="resume_usage_optional">openBOOX merkt sich unterstützte Lese-Apps, die du hier öffnest. Mit Nutzungszugriff erkennt es auch außerhalb von openBOOX geöffnete Lese-Apps.</string>
     <string name="resume_usage_access">Nutzungszugriff öffnen</string>
     <string name="resume_usage_unavailable">Androids Einstellung für den Nutzungszugriff ist auf diesem Gerät nicht verfügbar.</string>
     <string name="resume_reader_checking">Letzte Lese-App wird ermittelt …</string>
@@ -57,5 +57,5 @@
     <string name="resume_cancelled">Buchstart abgebrochen.</string>
     <string name="resume_checking">Das zuletzt gelesene Buch wird ermittelt …</string>
     <string name="resume_metadata_error">Die BOOX-Lesehistorie ist nicht lesbar.</string>
-    <string name="resume_no_book">Im freigegebenen Ordner wurde kein zuvor gelesenes EPUB oder PDF gefunden.</string>
+    <string name="resume_no_book">Im freigegebenen Ordner wurde kein zuvor gelesenes Buch oder Comic gefunden.</string>
 </resources>

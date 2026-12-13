@@ -4,7 +4,6 @@ import android.content.ContentResolver
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
-import org.openboox.app.boox.NeoReader
 import java.io.BufferedInputStream
 import java.io.IOException
 import java.io.InputStream
@@ -16,7 +15,7 @@ internal class LibraryImports(private val resolver: ContentResolver) {
         require(path.size in 1..16 && path.all(::validSegment))
         require(length in -1..MAX_BOOK_BYTES)
         val name = path.last()
-        val mime = NeoReader.bookMimeFromName(name) ?: throw IOException("Unsupported book type")
+        val format = BookFormat.fromName(name) ?: throw IOException("Unsupported book type")
         val stream = BufferedInputStream(input)
         val header = ByteArray(1024)
         stream.mark(header.size + 1)
@@ -28,10 +27,12 @@ internal class LibraryImports(private val resolver: ContentResolver) {
             count += read
         }
         stream.reset()
-        val signature = if (mime == "application/pdf") "%PDF-" else "PK\u0003\u0004"
-        if (count < signature.length || !header.decodeToString(0, count).contains(signature)) {
-            throw IOException("Invalid book data")
+        val validHeader = when (format) {
+            BookFormat.PDF -> header.decodeToString(0, count).contains("%PDF-")
+            BookFormat.EPUB, BookFormat.CBZ -> header.decodeToString(0, count).contains("PK\u0003\u0004")
+            BookFormat.CBR -> hasRarSignature(header, count)
         }
+        if (!validHeader) throw IOException("Invalid book data")
 
         var parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
         for (dir in path.dropLast(1)) {
@@ -75,10 +76,19 @@ internal class LibraryImports(private val resolver: ContentResolver) {
         }
     }
 
+    private fun hasRarSignature(header: ByteArray, count: Int): Boolean {
+        if (count <= RAR_MARKER.size || !RAR_MARKER.indices.all { header[it] == RAR_MARKER[it] }) return false
+        return when (header[RAR_MARKER.size].toInt()) {
+            0 -> true
+            1 -> count > RAR_MARKER.size + 1 && header[RAR_MARKER.size + 1] == 0.toByte()
+            else -> false
+        }
+    }
+
     private fun child(tree: Uri, parent: Uri, name: String): Pair<Uri, String>? {
         val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getDocumentId(parent))
         val fields = arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE)
-        return resolver.query(children, fields, null, null, null)?.use { cursor ->
+        return resolver.query(children, fields, null, null)?.use { cursor ->
             while (cursor.moveToNext()) {
                 if (cursor.getString(1).equals(name, ignoreCase = true)) {
                     return@use DocumentsContract.buildDocumentUriUsingTree(tree, cursor.getString(0)) to
@@ -91,6 +101,7 @@ internal class LibraryImports(private val resolver: ContentResolver) {
 
     companion object {
         const val MAX_BOOK_BYTES = 512L * 1024 * 1024
+        private val RAR_MARKER = byteArrayOf(0x52, 0x61, 0x72, 0x21, 0x1a, 0x07)
 
         fun validSegment(value: String): Boolean =
             value.isNotBlank() && value != "." && value != ".." && value.toByteArray().size <= 255 &&

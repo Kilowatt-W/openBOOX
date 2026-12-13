@@ -24,6 +24,22 @@
             <data android:scheme="content" android:mimeType="application/pdf" />
         </intent>
         <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="content" android:mimeType="application/vnd.comicbook+zip" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="content" android:mimeType="application/x-cbz" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="content" android:mimeType="application/vnd.comicbook-rar" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="content" android:mimeType="application/x-cbr" />
+        </intent>
+        <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
@@ -36,6 +52,9 @@
         android:label="@string/app_name"
         android:theme="@style/Theme.OpenBoox"
         android:usesCleartextTraffic="true">
+        <activity
+            android:name=".reader.ComicReaderSession"
+            android:exported="false" />
         <activity
             android:name=".MainActivity"
             android:exported="false" />

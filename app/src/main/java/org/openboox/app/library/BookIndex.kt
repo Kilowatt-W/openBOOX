@@ -6,7 +6,6 @@ import android.os.CancellationSignal
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import org.openboox.app.boox.BooxLibrary
-import org.openboox.app.boox.NeoReader
 import org.openboox.app.resume.BookFolder
 
 internal class BookIndex(private val context: Context, private val store: LibraryStore) {
@@ -25,7 +24,7 @@ internal class BookIndex(private val context: Context, private val store: Librar
             cancellation.throwIfCanceled()
             val old = previous[file.uri]
             val boox = metadata[file.uri]
-            val embedded = if (old?.file == file && archive.hasCachedCover(old.info.cover)) {
+            val embedded = if (old?.file == file && archive.hasCover(old.info.cover)) {
                 old.info
             } else {
                 archive.read(file, cancellation)
@@ -37,6 +36,7 @@ internal class BookIndex(private val context: Context, private val store: Librar
                 series = catalog?.series.orEmpty().ifBlank { embedded.series.ifBlank { boox?.series.orEmpty() } },
                 seriesNumber = catalog?.seriesNumber ?: embedded.seriesNumber,
                 identifier = embedded.identifier.ifBlank { catalog?.identifier.orEmpty().ifBlank { boox?.isbn.orEmpty() } },
+                cover = catalog?.cover?.takeIf(archive::hasCover) ?: embedded.cover,
             )
             val firstSeen = old?.firstSeen ?: now
             Book(
@@ -68,7 +68,7 @@ internal class BookIndex(private val context: Context, private val store: Librar
             val id = pending.removeFirst()
             if (!seen.add(id)) continue
             val children = DocumentsContract.buildChildDocumentsUriUsingTree(folder, id)
-            val cursor = resolver.query(children, projection, null, null, null, cancellation)
+            val cursor = resolver.query(children, projection, null, cancellation)
                 ?: error("Bücherordner nicht lesbar")
             cursor.use {
                 while (it.moveToNext()) {
@@ -79,7 +79,7 @@ internal class BookIndex(private val context: Context, private val store: Librar
                         continue
                     }
                     val name = it.getString(1) ?: continue
-                    val mime = NeoReader.bookMimeFromName(name) ?: continue
+                    val mime = BookFormat.fromName(name)?.mime ?: continue
                     val uri = DocumentsContract.buildDocumentUriUsingTree(folder, child)
                     files[uri] = BookFile(uri, name, mime, it.getLong(3), it.getLong(4))
                 }

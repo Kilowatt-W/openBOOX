@@ -2,6 +2,7 @@ package org.openboox.app.transfer
 
 import org.json.JSONArray
 import org.json.JSONObject
+import org.openboox.app.library.BookFormat
 import org.openboox.app.library.BookInfo
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserFactory
@@ -13,7 +14,7 @@ import java.net.URI
 import java.net.URLEncoder
 import java.util.Base64
 
-internal class CalibreCatalog(val root: URI, user: String, password: String) {
+internal class OpdsCatalog(val root: URI, user: String, password: String) {
     private val authorization = if (user.isBlank()) null else
         "Basic " + Base64.getEncoder().encodeToString("$user:$password".toByteArray())
 
@@ -21,17 +22,23 @@ internal class CalibreCatalog(val root: URI, user: String, password: String) {
         require(authorization == null || root.scheme == "https")
     }
 
-    data class Source(val href: String, val mime: String) {
-        val extension: String get() = if (mime == "application/pdf") "pdf" else "epub"
+    data class Source(val href: String, val format: BookFormat) {
+        val extension: String get() = format.extension
+        val mime: String get() = format.mime
     }
 
-    data class Entry(val info: BookInfo, val navigate: String? = null, val sources: List<Source> = emptyList())
+    data class Entry(
+        val info: BookInfo,
+        val navigate: String? = null,
+        val sources: List<Source> = emptyList(),
+        val cover: String? = null,
+    )
     data class Page(val url: URI, val title: String, val entries: List<Entry>, val next: String?, val search: String?)
 
     class LoginRequired : IOException()
 
     fun page(url: URI): Page = get(url, "application/opds+json, application/atom+xml;q=0.8") { connection ->
-        val bytes = connection.inputStream.use { input -> readFeed(input) }
+        val bytes = connection.inputStream.use { input -> readBytes(input, MAX_FEED_BYTES) }
         if (connection.contentType.orEmpty().contains("json", ignoreCase = true) ||
             bytes.decodeToString().trimStart('\uFEFF', ' ', '\r', '\n', '\t').startsWith("{")) {
             jsonPage(url, JSONObject(bytes.decodeToString().removePrefix("\uFEFF")))
@@ -50,13 +57,19 @@ internal class CalibreCatalog(val root: URI, user: String, password: String) {
     fun search(page: Page, query: String): URI? {
         val template = page.search ?: return null
         val term = URLEncoder.encode(query, "UTF-8").replace("+", "%20")
-        return follow(page, template.replace("{searchTerms}", term).replace("{searchTerms?}", term))
+        val href = template.replace("{searchTerms}", term).replace("{searchTerms?}", term)
+            .replace("{?query}", "?query=$term")
+        return follow(page, href)
     }
 
     fun <T> download(page: Page, source: Source, receive: (InputStream, Long) -> T): T =
-        get(follow(page, source.href), source.mime) { connection ->
+        get(follow(page, source.href), "${source.mime}, application/octet-stream;q=0.8") { connection ->
             connection.inputStream.use { receive(it, connection.contentLengthLong) }
         }
+
+    fun cover(page: Page, href: String): ByteArray = get(follow(page, href), "image/*") { connection ->
+        connection.inputStream.use { readBytes(it, MAX_COVER_BYTES) }
+    }
 
     private fun <T> get(url: URI, accept: String, read: (HttpURLConnection) -> T): T {
         require(sameOrigin(url))
@@ -70,7 +83,7 @@ internal class CalibreCatalog(val root: URI, user: String, password: String) {
             when (connection.responseCode) {
                 200 -> return read(connection)
                 401, 403 -> throw LoginRequired()
-                else -> throw IOException("Calibre HTTP status ${connection.responseCode}")
+                else -> throw IOException("OPDS HTTP status ${connection.responseCode}")
             }
         } finally {
             connection.disconnect()
@@ -83,29 +96,34 @@ internal class CalibreCatalog(val root: URI, user: String, password: String) {
 
     private fun port(url: URI): Int = if (url.port >= 0) url.port else if (url.scheme == "https") 443 else 80
 
-    private fun readFeed(input: InputStream): ByteArray {
+    private fun readBytes(input: InputStream, limit: Int): ByteArray {
         val output = ByteArrayOutputStream()
         val buffer = ByteArray(8192)
         while (true) {
             val count = input.read(buffer)
             if (count < 0) return output.toByteArray()
-            if (output.size() + count > 4 * 1024 * 1024) throw IOException("Catalog page too large")
+            if (output.size() + count > limit) throw IOException("OPDS response too large")
             output.write(buffer, 0, count)
         }
     }
 
     companion object {
-        private const val EPUB = "application/epub+zip"
-        private const val PDF = "application/pdf"
+        private const val MAX_FEED_BYTES = 4 * 1024 * 1024
+        private const val MAX_COVER_BYTES = 4 * 1024 * 1024
+        private const val SERIES_REL = "http://opds-spec.org/sort/series"
+        private const val COVER_REL = "http://opds-spec.org/image"
+        private const val THUMBNAIL_REL = "http://opds-spec.org/image/thumbnail"
         private val seriesLine = Regex("""(?im)^\s*(?:series|serie|série|serie de libros)\s*:\s*(.+?)\s*\[([0-9.,]+)]\s*$""")
 
-        fun address(raw: String): URI {
+        private val seriesPosition = Regex("""(.+) #([+-]?[0-9]+(?:[.,][0-9]+)?(?:[eE][+-]?[0-9]+)?)""")
+
+        fun address(raw: String, defaultPath: String, defaultScheme: String): URI {
             val text = raw.trim()
-            val uri = URI.create(if ("://" in text) text else "http://$text").normalize()
+            val uri = URI.create(if ("://" in text) text else "$defaultScheme://$text").normalize()
             require(uri.scheme in setOf("https", "http") && !uri.host.isNullOrBlank() &&
                 uri.userInfo == null && uri.fragment == null && uri.port in -1..65535)
             return if (uri.path.isEmpty() || uri.path == "/") {
-                URI(uri.scheme, null, uri.host, uri.port, "/opds", uri.query, null)
+                URI(uri.scheme, null, uri.host, uri.port, defaultPath, uri.query, null)
             } else uri
         }
 
@@ -137,7 +155,8 @@ internal class CalibreCatalog(val root: URI, user: String, password: String) {
                             series = series?.optString("name").orEmpty(),
                             seriesNumber = series?.optDouble("position")?.takeIf(Double::isFinite),
                             identifier = value.optString("identifier"),
-                        ), sources = sources))
+                        ), sources = sources, cover = objects(publication.optJSONArray("images"))
+                            .map { it.optString("href") }.firstOrNull(String::isNotBlank)))
                     }
                 }
                 addSection(json)
@@ -180,6 +199,9 @@ internal class CalibreCatalog(val root: URI, user: String, password: String) {
             var title = ""
             var id = ""
             var content = ""
+            var seriesTitle = ""
+            var cover: String? = null
+            var thumbnail: String? = null
             var navigate: String? = null
             val authors = mutableListOf<String>()
             val sources = mutableListOf<Source>()
@@ -194,27 +216,35 @@ internal class CalibreCatalog(val root: URI, user: String, password: String) {
                     "link" -> {
                         val href = xml.attribute("href")
                         val mime = xml.attribute("type")
-                        source(href, mime, xml.attribute("rel"))?.let(sources::add)
-                        if (mime.startsWith("application/atom+xml") && href.isNotBlank()) navigate = href
+                        val rel = xml.attribute("rel")
+                        source(href, mime, rel)?.let(sources::add)
+                        when (rel) {
+                            SERIES_REL -> seriesTitle = xml.attribute("title").trim()
+                            COVER_REL -> cover = href.takeIf(String::isNotBlank)
+                            THUMBNAIL_REL -> thumbnail = href.takeIf(String::isNotBlank)
+                            else -> if (mime.startsWith("application/atom+xml") && href.isNotBlank()) navigate = href
+                        }
                     }
                 }
             }
             if (title.isBlank() || (navigate == null && sources.isEmpty())) return null
-            val series = seriesLine.find(content)
-            return Entry(BookInfo(
-                title, authors.joinToString(", "), series?.groupValues?.get(1).orEmpty(),
-                series?.groupValues?.get(2)?.replace(',', '.')?.toDoubleOrNull(), id,
-            ), navigate, sources)
+            val linkedPosition = seriesPosition.matchEntire(seriesTitle)
+            val describedSeries = if (seriesTitle.isBlank()) seriesLine.find(content) else null
+            val position = linkedPosition ?: describedSeries
+            val series = position?.groupValues?.get(1) ?: seriesTitle
+            val number = position
+                ?.groupValues?.get(2)?.replace(',', '.')?.toDoubleOrNull()?.takeIf(Double::isFinite)
+            return Entry(BookInfo(title, authors.joinToString(", "), series, number, id),
+                navigate, sources, thumbnail ?: cover)
         }
 
         private fun source(href: String, mime: String, rel: String): Source? {
-            val type = mime.substringBefore(';').trim()
-            return if (href.isNotBlank() && "http://opds-spec.org/acquisition" in rel && type in setOf(EPUB, PDF))
-                Source(href, type) else null
+            val format = BookFormat.fromMime(mime.substringBefore(';').trim()) ?: return null
+            return if (href.isNotBlank() && "http://opds-spec.org/acquisition" in rel) Source(href, format) else null
         }
 
         private fun searchTemplate(href: String, rel: String): String? =
-            href.takeIf { rel == "search" && ("{searchTerms}" in it || "{searchTerms?}" in it) }
+            href.takeIf { rel == "search" && ("{searchTerms}" in it || "{searchTerms?}" in it || "{?query}" in it) }
 
         private fun JSONObject.relations(): List<String> = when (val value = opt("rel")) {
             is String -> listOf(value)

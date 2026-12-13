@@ -63,7 +63,7 @@ class HomeActivity : Activity() {
     private val store by lazy { LibraryStore(applicationContext) }
     private val index by lazy { BookIndex(applicationContext, store) }
     private val imports by lazy { LibraryImports(contentResolver) }
-    private var catalog: CalibreDialog? = null
+    private var catalog: OpdsCatalogDialog? = null
     private var wifiImport: WifiImportDialog? = null
     private var pendingImport: ImportMode? = null
     private var pendingExport: File? = null
@@ -345,16 +345,15 @@ class HomeActivity : Activity() {
     }
 
     private fun openImport(mode: ImportMode, folder: Uri) {
-        when (mode) {
-            ImportMode.WIFI -> {
-                wifiImport?.close()
-                wifiImport = WifiImportDialog(this, folder, imports) { refreshAfterImport(folder) }
-                    .also(WifiImportDialog::show)
-            }
-            ImportMode.CALIBRE -> {
-                catalog?.close()
-                catalog = CalibreDialog(this, folder, imports) { refreshAfterImport(folder) }.also(CalibreDialog::show)
-            }
+        val source = mode.catalogSource
+        if (source == null) {
+            wifiImport?.close()
+            wifiImport = WifiImportDialog(this, folder, imports) { refreshAfterImport(folder) }
+                .also(WifiImportDialog::show)
+        } else {
+            catalog?.close()
+            catalog = OpdsCatalogDialog(this, folder, imports, source) { refreshAfterImport(folder) }
+                .also(OpdsCatalogDialog::show)
         }
     }
 
@@ -536,7 +535,7 @@ class HomeActivity : Activity() {
                 if (reader.component.packageName == NeoReader.PACKAGE_NAME) {
                     launch(document, mime)
                 } else {
-                    val result = ReadingApps.launch(this, document, mime, reader)
+                    val result = ReadingApps.launch(this, document, reader)
                     if (result == R.string.reader_external_requested) {
                         rememberReader(reader.component.packageName)
                         changeLibrary { store.rememberOpened(document) }
@@ -704,9 +703,11 @@ class HomeActivity : Activity() {
         STATISTICS(R.id.nav_statistics),
     }
 
-    private enum class ImportMode(val label: Int) {
-        CALIBRE(R.string.import_calibre),
+    private enum class ImportMode(val label: Int, val catalogSource: CatalogSource? = null) {
+        CALIBRE(R.string.import_calibre, CatalogSource.CALIBRE),
         WIFI(R.string.import_wifi),
+        BOOKORBIT(R.string.import_bookorbit, CatalogSource.BOOKORBIT),
+        KOMGA(R.string.import_komga, CatalogSource.KOMGA),
     }
 
     private companion object {

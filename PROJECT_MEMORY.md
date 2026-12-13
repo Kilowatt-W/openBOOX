@@ -86,4 +86,57 @@ Die Diagnose-APK 0.1.2-dev wurde per USB-ADB auf dem BOOX Go Color 7 Gen II inst
 - Debug- und Release-Build sowie Android Lint für beide Varianten waren erfolgreich. Die lokale Release-APK trägt Versionscode 14 und die Signatur der bisherigen Builds, damit Android sie als Update akzeptiert.
 - Auf dem Go Color 7 Gen II mit Android 13 und BOOX-Firmware 4.3.1 wurde die Release-APK als Update installiert. Geprüft wurden die Anzeige von Version 0.2.7, das weiterhin aktive Kindle-Widget, die Ordnersammlungen und die Statistik mit BOOX-Daten. openBOOX blieb ausgewählte Start-App.
 
+## Bibliotheks-Apps · 0.2.8-dev
+
+- Debug- und Release-Build sowie Android Lint liefen am PC durch. Sieben Prüfungen der kompilierten Reader-Zuordnung deckten Onleihe 3, Libby, die bestehenden Reader und nicht unterstützte Paketnamen ab. Acht weitere Prüfungen mit Android-API-Testdoubles deckten Libbys Verknüpfungsaufruf, den regulären App-Start bei fehlendem Zugriff oder fehlender Verknüpfung und das Verhalten bei einer nicht verfügbaren App ab.
+- Das Apps-Raster und **Weiterlesen** verwenden einen Android-App-Start mit `FLAG_ACTIVITY_NEW_TASK`. Android kann eine bestehende Aufgabe mit ihrer geöffneten Leseansicht wieder in den Vordergrund holen. Libby bietet mit Verknüpfungs-ID `2` einen Einstieg zum zuletzt geöffneten Titel. Der Befund stammt aus einem Test mit Libby 9.5.0 auf Android 11 außerhalb des BOOX. openBOOX startet die Verknüpfung über `LauncherApps`, wenn Android den Zugriff erlaubt. Bei fehlender Verknüpfung startet es die App regulär. Für Onleihe 3 verwendet openBOOX den regulären App-Start. [Android-Aufgaben](https://developer.android.com/guide/components/activities/tasks-and-back-stack) · [Onleihe-Navigation](https://hilfe.onleihe.de/onleihe-3-hauptmenue-navigation/c-3655) · [Libby-Testbericht](https://github.com/hissinger/readblio/issues/13)
+- Beim Host-Test war kein BOOX per ADB erreichbar. Pro App steht der Gerätetest mit einer aktiven, heruntergeladenen E-Book-Ausleihe aus. Prüffälle sind die Rückkehr über Home und **Weiterlesen**, derselbe Wechsel ohne Netzwerk und der Start nach einem Neustart. Das Ergebnis unterscheidet dieselbe Leseposition, Leseansicht an einer anderen Position und App-Startseite.
+
+## BookOrbit-OPDS · 0.2.9-dev
+
+- Mit Robolectric und einem lokalen OPDS-Testserver im BookOrbit-Atom-Format wurden ein EPUB und ein PDF über den Android-Dokumentanbieter in einen Testordner importiert. Nach dem Abschalten des Servers las der lokale Index beide Dateien mit Bandnummer und jeweiligem Katalogcover ein. Der Test verglich die Dateiinhalte und prüfte die lokal decodierten Cover.
+- Die weiteren Tests prüfen doppelte Downloads, die lokale Übernahme der Metadaten bei einem fehlenden Katalogcover, die Migration bestehender Import-Metadaten ab Schema 4 sowie die Calibre-Serienangaben und die Standardadressen beider Kataloge.
+- Debug- und Release-Build sowie Android Lint liefen am PC durch. Der Test an einer laufenden BookOrbit-Instanz und das Öffnen mit NeoReader auf dem Go Color 7 Gen II stehen aus. Während des Host-Tests war kein BOOX per ADB erreichbar.
+
+## Gerätetest für BookOrbit und Bibliotheks-Apps · 13. Dezember 2026
+
+- openBOOX 0.2.9-dev (Versionscode 16) wurde als Update auf dem Go Color 7 Gen II mit Android 13 und BOOX-Firmware 4.3.1 installiert. Das Gerät behielt openBOOX als Android-Start-App. NeoReader hatte Version 39334.
+- Die offizielle BookOrbit-Instanz 3.12.0 lief lokal mit PostgreSQL und einer synthetischen Bibliothek. Der OPDS-Relay über USB nutzte ein separates Testkonto. Beide Formate wurden am BOOX über das normale Importmenü geladen. Beide Katalogcover und die Bandnummern erschienen in den lokalen Buchdetails.
+- Nach Trennung des USB-Relays sowie mit Flugmodus und ausgeschaltetem WLAN zeigte NeoReader für beide Dateien die jeweilige Testseite. Die vier automatisierten Importtests liefen erneut durch.
+- **Weiterlesen** zeigte Onleihe 3 (3.9.10) und Libby (9.6.0) und öffnete die richtige App. Libby startete auch nach einem Prozessstopp. Beide Apps zeigten die Einrichtung beziehungsweise eine Kontoabfrage. Libby stellte nur Katalog- und Regal-Shortcuts bereit. Der direkte Sprung zur Ausleihe, die genaue Leseposition und das Verhalten bei einem Neustart müssen je App noch mit einer heruntergeladenen Ausleihe geprüft werden.
+
+## BookOrbit-CBZ auf dem BOOX · 0.2.10-dev
+
+- Das signierte Update mit Versionscode 17 wurde auf dem Go Color 7 Gen II mit Android 13 und BOOX-Firmware 4.3.1 installiert. Fünf Host-Tests und Android Lint liefen durch. Die Tests umfassen EPUB, PDF und CBZ sowie lokale ComicInfo-Angaben und die Wahl der eingebetteten Vorderseite.
+- Ein öffentliches, vierseitiges CBZ wurde in einer isolierten offiziellen BookOrbit-Instanz 3.12.0 katalogisiert. Der OPDS-Import in openBOOX zeigte das Katalogcover und die Heftnummer in den lokalen Buchdetails. Der gespeicherte Download entsprach bytegenau dem ursprünglichen Archiv. [Öffentliche CBZ-Testdatei](https://github.com/clach04/sample_reading_media/releases/tag/v0.2)
+- Bei ausgeschaltetem WLAN, aktiviertem Flugmodus und getrenntem USB-Relay öffnete NeoReader das CBZ. Ein Wisch wechselte von Seite eins auf Seite zwei. Nach Entfernen der separaten Direktkopie und dem Beenden des NeoReader-Prozesses öffnete **Öffnen mit … → NeoReader** das weiterhin offline verfügbare, importierte Archiv auf derselben zweiten Seite. Der importierte Demo-Comic blieb zum Nachlesen auf dem Gerät.
+
+## Farb-CBZ auf dem BOOX · 0.2.10-dev
+
+- Auf dem Go Color 7 Gen II mit Android 13 und BOOX-Firmware 4.3.1 wurde ein fünfseitiges CBZ mit unveränderten JPEGs aus einer temporären offiziellen BookOrbit-Instanz 3.12.0 importiert. Die Prüfsumme des lokalen Downloads entspricht der des Testarchivs. Cover, Serie und Heftnummer waren nach Trennung des OPDS-Relays verfügbar. [Quelle und Lizenz der Bildseiten](https://www.peppercarrot.com/en/webcomic-sources/ep01_Potion-of-Flight.html)
+- Bei ausgeschaltetem WLAN und aktivem Flugmodus zeigten die BOOX-Screenshots ein farbiges Cover in openBOOX und mehrere farbige Seiten in NeoReader. Zwei Wischgesten wechselten das sichtbare Motiv. Nach erneutem Offline-Öffnen waren alle 5.280 Stichprobenpixel im Comicmotiv gleich. Die Seitenanzeige wechselte zwischen der Aufnahme direkt nach dem Blättern und der Aufnahme nach dem Wiederöffnen um eins. WLAN und Flugmodus wurden nach dem Test wiederhergestellt.
+
+## BookOrbit-CBR auf dem BOOX · 0.2.11-dev
+
+- NeoReader 39334 zeigte auf dem Go Color 7 Gen II mit Android 13 und BOOX-Firmware 4.3.1 ein öffentliches vierseitiges RAR5-CBR im Flugmodus. Der Seitenwechsel von Seite eins auf Seite zwei wurde mit getrennter WLAN-Verbindung geprüft. [CBR-Beispieldatei](https://github.com/clach04/sample_reading_media/releases/tag/v0.2)
+- openBOOX 0.2.11-dev mit Versionscode 18 wurde als signiertes Update installiert. Eine offizielle lokale BookOrbit-Instanz 3.12.0 lieferte das CBR per OPDS aus. Die Prüfsumme des Downloads entspricht dem Original. Katalogcover und Serienangaben waren nach Trennung des USB-Relays im Flugmodus sichtbar.
+- Die separate Direktkopie wurde vor dem zweiten Test entfernt. Nach einem Prozessstopp öffnete **Öffnen mit … → NeoReader** das importierte CBR offline. In NeoReader wurden die erste und zweite Seite gerendert. Das importierte Demo-CBR blieb auf dem BOOX.
+- Sechs automatisierte Tests sowie Debug- und Release-Build und Android Lint liefen durch. Die Tests prüfen unter anderem RAR4- und RAR5-Signaturen, die Ablehnung eines in CBR umbenannten ZIP-Archivs und des abgeschnittenen RAR5-Headers sowie den Offline-Index mit Metadaten und Cover für EPUB, PDF, CBZ und CBR.
+
+## Komga-OPDS auf dem BOOX · 0.2.12-dev
+
+- Das signierte Update mit Versionscode 19 wurde auf dem Go Color 7 Gen II mit Android 13 und BOOX-Firmware 4.3.1 installiert. Debug- und Release-Build, Android Lint und sieben automatisierte Tests liefen durch. Der Komga-Test deckt die Suche, den OPDS-2-Download und die lokal gespeicherten Katalogcover und Heftnummern ab.
+- Die offizielle lokale Komga-Instanz 1.30.3 wurde über einen USB-Relay durchsucht. Komga liefert für Dateiabrufe die Originalarchive, wenn der Client auch `application/octet-stream` akzeptiert. Die Prüfsummen der beiden am BOOX importierten Archive stimmten mit den öffentlichen Beispieldateien überein. [Komga OPDS](https://komga.org/docs/guides/opds/) · [Comic-Beispieldateien](https://github.com/clach04/sample_reading_media/releases/tag/v0.2)
+- Bei getrenntem USB-Relay, aktivem Flugmodus und ausgeschaltetem WLAN zeigten die lokalen Buchdetails die unterschiedlich gefärbten Komga-Testcover und die jeweilige Heftnummer. NeoReader 39334 öffnete beide Archive über **In NeoReader öffnen** und wechselte jeweils von Seite 1 auf Seite 2. Die ursprünglichen Netzwerkeinstellungen wurden wiederhergestellt.
+
+## CDisplayEx auf dem BOOX · 0.2.13-dev
+
+- Das signierte Update mit Versionscode 20 wurde auf dem Go Color 7 Gen II mit Android 13 und BOOX-Firmware 4.3.1 installiert. Debug- und Release-Build, Android Lint und sieben automatisierte Importtests liefen durch.
+- CDisplayEx Lite 1.3.96 aus dem Play Store öffnete im Flugmodus beide zuvor aus Komga importierten Comicformate über **Öffnen mit …**. Die Android-Dateifreigabe war ausreichend. Nach einem Seitenwechsel und dem Wechsel mit Home zu openBOOX holte **Weiterlesen** beide offenen Comics an exakt derselben Stelle zurück. Der Bildvergleich für beide Formate ergab im Comicmotiv keine Abweichungen. Die ursprünglichen Netzwerkeinstellungen wurden wiederhergestellt.
+- Nach einem erzwungenen Stopp von CDisplayEx Lite öffnete **Weiterlesen** das CBR erneut, und der Reader zeigte Seite 1. Der gleiche Seiteneinstieg wurde für die im Hintergrund offene Leseansicht bestätigt. Der Gerätetest verwendete die Lite-Ausgabe. [CDisplayEx Lite im Play Store](https://play.google.com/store/apps/details?id=com.progdigy.cdisplay.free)
+
+## Stabiler Release · 0.2.13
+
+- Debug- und Release-Build, Android Lint und sieben automatisierte Importtests waren erfolgreich. Beide APKs tragen Versionscode 21 und die bisherige Signatur. Die Release-APK wurde als Update auf dem Go Color 7 Gen II mit BOOX-Firmware 4.3.1 installiert. Die Startseite zeigte 0.2.13 und das Importmenü bot Calibre, WLAN, BookOrbit und Komga an.
+
 Die ursprünglichen Entwürfe sind unter [design/mockups](design/mockups/README.md) beschrieben.

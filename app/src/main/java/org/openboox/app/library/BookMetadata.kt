@@ -19,17 +19,21 @@ import java.util.zip.ZipFile
 
 internal class BookMetadata(private val context: Context) {
     private val resolver = context.contentResolver
-    private val covers = File(context.cacheDir, "book-covers")
+    fun hasCover(name: String?): Boolean = name == null || coverFile(context, name).isFile
 
-    fun hasCachedCover(name: String?): Boolean = name == null || File(covers, name).isFile
+    fun saveCatalogCover(uri: Uri, bytes: ByteArray): String? = decodeCover(bytes)?.useBitmap { bitmap ->
+        saveCover(coverFile(context, "opds-${coverHash(uri.toString())}.jpg"), bitmap)
+    }
 
     fun read(book: BookFile, cancellation: CancellationSignal): BookInfo {
         return try {
-            if (book.mime == "application/pdf") {
-                val image = resolver.loadThumbnail(book.uri, Size(320, 460), cancellation)
-                BookInfo(cover = image.useBitmap { saveCover(book, it) })
-            } else {
-                readEpub(book, cancellation)
+            when (BookFormat.fromMime(book.mime)) {
+                BookFormat.PDF, BookFormat.CBR -> {
+                    val image = resolver.loadThumbnail(book.uri, Size(320, 460), cancellation)
+                    BookInfo(cover = image.useBitmap { saveCover(book, it) })
+                }
+                BookFormat.EPUB, BookFormat.CBZ -> readArchive(book, cancellation)
+                null -> BookInfo()
             }
         } catch (cancelled: OperationCanceledException) {
             throw cancelled
@@ -38,19 +42,25 @@ internal class BookMetadata(private val context: Context) {
         }
     }
 
-    private fun readEpub(book: BookFile, cancellation: CancellationSignal): BookInfo {
+    private fun readArchive(book: BookFile, cancellation: CancellationSignal): BookInfo {
+        fun read(zip: ZipFile): BookInfo = if (book.mime == BookFormat.CBZ.mime) {
+            readComic(zip, book, cancellation)
+        } else {
+            readPackage(zip, book, cancellation)
+        }
+
         val descriptor = resolver.openFileDescriptor(book.uri, "r", cancellation) ?: return BookInfo()
         val direct = descriptor.use {
             try {
-                ZipFile(File("/proc/self/fd/${it.fd}")).use { zip -> readPackage(zip, book, cancellation) }
+                ZipFile(File("/proc/self/fd/${it.fd}")).use(::read)
             } catch (_: java.io.IOException) {
                 null
             }
         }
         if (direct != null) return direct
-        if (book.size !in 1..MAX_TEMPORARY_EPUB) return BookInfo()
+        if (book.size !in 1..MAX_TEMPORARY_ARCHIVE) return BookInfo()
 
-        val temporary = File.createTempFile("epub-", ".zip", context.cacheDir)
+        val temporary = File.createTempFile("book-", ".zip", context.cacheDir)
         try {
             val stream = resolver.openInputStream(book.uri) ?: return BookInfo()
             stream.use { input ->
@@ -62,12 +72,12 @@ internal class BookMetadata(private val context: Context) {
                         val size = input.read(buffer)
                         if (size == -1) break
                         copied += size
-                        if (copied > MAX_TEMPORARY_EPUB) return BookInfo()
+                        if (copied > MAX_TEMPORARY_ARCHIVE) return BookInfo()
                         output.write(buffer, 0, size)
                     }
                 }
             }
-            return ZipFile(temporary).use { readPackage(it, book, cancellation) }
+            return ZipFile(temporary).use(::read)
         } finally {
             temporary.delete()
         }
@@ -97,6 +107,49 @@ internal class BookMetadata(private val context: Context) {
         val cover = coverPath?.let { zip.readEntry(it, MAX_IMAGE) }?.let(::decodeCover)
             ?.useBitmap { saveCover(book, it) }
         return metadata.info.copy(cover = cover)
+    }
+
+    private fun readComic(zip: ZipFile, book: BookFile, cancellation: CancellationSignal): BookInfo {
+        val entries = zip.entries().asSequence().filterNot { it.isDirectory }
+            .filter { entry -> entry.name.split('/').none { it.startsWith('.') || it == "__MACOSX" } }.toList()
+        val pages = entries.filter { it.name.substringAfterLast('.', "").lowercase() in COMIC_IMAGES }
+            .sortedBy { entry -> COMIC_PAGE_NUMBER.replace(entry.name.lowercase()) { it.value.padStart(12, '0') } }
+        val metadata = entries.firstOrNull { it.name.substringAfterLast('/').equals("ComicInfo.xml", true) }
+            ?.let { zip.readEntry(it.name, MAX_XML) }
+            ?.let { runCatching { readComicInfo(it) }.getOrNull() }
+        cancellation.throwIfCanceled()
+        val coverPage = pages.getOrNull(metadata?.coverIndex ?: 0) ?: pages.firstOrNull()
+        val cover = coverPage?.let { zip.readEntry(it.name, MAX_IMAGE) }?.let(::decodeCover)
+            ?.useBitmap { saveCover(book, it) }
+        return (metadata?.info ?: BookInfo()).copy(cover = cover)
+    }
+
+    private data class ComicMetadata(val info: BookInfo, val coverIndex: Int?)
+
+    private fun readComicInfo(bytes: ByteArray): ComicMetadata {
+        val xml = parser(bytes)
+        require(xml.nextTag() == XmlPullParser.START_TAG && xml.name == "ComicInfo")
+        var title = ""
+        var writer = ""
+        var series = ""
+        var number: Double? = null
+        var coverIndex: Int? = null
+        while (xml.next() != XmlPullParser.END_DOCUMENT) {
+            if (xml.eventType != XmlPullParser.START_TAG) continue
+            if (xml.depth == 2) {
+                when (xml.name) {
+                    "Title" -> title = xml.nextText().trim()
+                    "Writer" -> writer = xml.nextText().trim()
+                    "Series" -> series = xml.nextText().trim()
+                    "Number" -> number = xml.nextText().trim().replace(',', '.').toDoubleOrNull()?.takeIf(Double::isFinite)
+                }
+            } else if (xml.depth == 3 && xml.name == "Page" &&
+                xml.getAttributeValue(null, "Type") == "FrontCover" && coverIndex == null
+            ) {
+                coverIndex = xml.getAttributeValue(null, "Image")?.toIntOrNull()
+            }
+        }
+        return ComicMetadata(BookInfo(title = title, author = writer, series = series, seriesNumber = number), coverIndex)
     }
 
     private fun ZipFile.readEntry(path: String, limit: Int): ByteArray? {
@@ -135,13 +188,15 @@ internal class BookMetadata(private val context: Context) {
     }
 
     private fun saveCover(book: BookFile, bitmap: Bitmap): String? {
-        covers.mkdirs()
         val key = "${book.uri}|${book.modified}|${book.size}"
-        val hash = MessageDigest.getInstance("SHA-256").digest(key.toByteArray())
-            .take(16).joinToString("") { "%02x".format(it) }
-        val cover = File(covers, "$hash.jpg")
+        return saveCover(coverFile(context, "${coverHash(key)}.jpg"), bitmap)
+    }
+
+    private fun saveCover(cover: File, bitmap: Bitmap): String? {
         if (cover.isFile && cover.length() > 0) return cover.name
-        val temporary = File.createTempFile("cover-", ".jpg", covers)
+        val directory = cover.parentFile ?: return null
+        directory.mkdirs()
+        val temporary = File.createTempFile("cover-", ".jpg", directory)
         return try {
             val saved = temporary.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 82, it) }
             if (saved && temporary.renameTo(cover)) cover.name else null
@@ -210,9 +265,19 @@ internal class BookMetadata(private val context: Context) {
         }
     }
 
-    private companion object {
-        const val MAX_XML = 2 * 1024 * 1024
-        const val MAX_IMAGE = 16 * 1024 * 1024
-        const val MAX_TEMPORARY_EPUB = 96L * 1024 * 1024
+    companion object {
+        fun coverFile(context: Context, name: String): File {
+            val root = if (name.startsWith("opds-")) context.filesDir else context.cacheDir
+            return File(File(root, "book-covers"), name)
+        }
+
+        private fun coverHash(key: String): String = MessageDigest.getInstance("SHA-256").digest(key.toByteArray())
+            .take(16).joinToString("") { "%02x".format(it) }
+
+        private val COMIC_IMAGES = setOf("jpg", "jpeg", "png", "webp", "gif")
+        private val COMIC_PAGE_NUMBER = Regex("[0-9]+")
+        private const val MAX_XML = 2 * 1024 * 1024
+        private const val MAX_IMAGE = 16 * 1024 * 1024
+        private const val MAX_TEMPORARY_ARCHIVE = 96L * 1024 * 1024
     }
 }

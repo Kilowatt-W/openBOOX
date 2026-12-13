@@ -7,7 +7,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.net.Uri
 
-internal class LibraryStore(context: Context) : SQLiteOpenHelper(context, "library.db", null, 4) {
+internal class LibraryStore(context: Context) : SQLiteOpenHelper(context, "library.db", null, 5) {
     override fun onConfigure(db: SQLiteDatabase) {
         db.setForeignKeyConstraintsEnabled(true)
     }
@@ -45,6 +45,7 @@ internal class LibraryStore(context: Context) : SQLiteOpenHelper(context, "libra
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) createSeriesOverrides(db)
         if (oldVersion < 3) createImportMetadata(db)
+        else if (oldVersion < 5) db.execSQL("ALTER TABLE import_metadata ADD COLUMN cover TEXT")
         if (oldVersion < 4) db.execSQL("ALTER TABLE preferences ADD COLUMN finished_at INTEGER NOT NULL DEFAULT 0")
     }
 
@@ -60,7 +61,7 @@ internal class LibraryStore(context: Context) : SQLiteOpenHelper(context, "libra
         db.execSQL("""
             CREATE TABLE import_metadata (
                 uri TEXT PRIMARY KEY, folder TEXT NOT NULL, title TEXT NOT NULL, author TEXT NOT NULL,
-                series TEXT NOT NULL, series_number REAL, identifier TEXT NOT NULL
+                series TEXT NOT NULL, series_number REAL, identifier TEXT NOT NULL, cover TEXT
             )
         """.trimIndent())
         db.execSQL("CREATE INDEX imports_by_folder ON import_metadata(folder)")
@@ -75,6 +76,7 @@ internal class LibraryStore(context: Context) : SQLiteOpenHelper(context, "libra
             put("series", info.series)
             put("series_number", info.seriesNumber)
             put("identifier", info.identifier)
+            put("cover", info.cover)
         })
     }
 
@@ -89,6 +91,7 @@ internal class LibraryStore(context: Context) : SQLiteOpenHelper(context, "libra
                     series = cursor.string("series"),
                     seriesNumber = cursor.nullableDouble("series_number"),
                     identifier = cursor.string("identifier"),
+                    cover = cursor.getString(cursor.getColumnIndexOrThrow("cover")),
                 ))
             }
         }

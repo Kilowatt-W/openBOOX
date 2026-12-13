@@ -14,9 +14,9 @@ import android.widget.ImageView
 import android.widget.Spinner
 import android.widget.TextView
 import org.openboox.app.library.Book
+import org.openboox.app.library.BookMetadata
 import org.openboox.app.library.BookView
 import org.openboox.app.library.ReadingState
-import java.io.File
 import kotlin.math.roundToInt
 
 internal fun Context.dp(value: Int): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
@@ -70,7 +70,7 @@ internal fun ImageView.showCover(book: Book) {
         return
     }
     val image = CoverImages.cache.get(name) ?: BitmapFactory.decodeFile(
-        File(File(context.cacheDir, "book-covers"), name).absolutePath,
+        BookMetadata.coverFile(context, name).absolutePath,
     )?.also { CoverImages.cache.put(name, it) }
     if (image == null) {
         setImageResource(R.drawable.ic_openboox)

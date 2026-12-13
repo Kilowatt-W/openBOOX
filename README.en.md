@@ -2,11 +2,13 @@
 
 [Deutsch](README.md) · English
 
-openBOOX is an Android launcher and local EPUB/PDF library for BOOX e-readers and tablets. It can return you to your last reading app after a reboot, organize local books into collections, and display BOOX reading statistics. The primary test device is the **BOOX Go Color 7 Gen II** with firmware **4.3.1**.
+openBOOX is an Android launcher and local EPUB, PDF, CBZ, and CBR library for BOOX e-readers and tablets. It can return you to your last reading app after a reboot, organize local books into collections, and display BOOX reading statistics. The primary test device is the **BOOX Go Color 7 Gen II** with firmware **4.3.1**.
 
-**[Download APK v0.2.7](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.7/openBOOX-0.2.7.apk)** · [Release notes](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.7)
+**[Download APK v0.2.13](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.13/openBOOX-0.2.13.apk)** · [Release notes](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.13)
 
 ## Screenshots
+
+<img src="docs/screenshots/version-0.2.13.png" width="290" alt="openBOOX home screen showing version 0.2.13">
 
 These screenshots show the Android app in a test environment with fictional books and sample reading activity.
 
@@ -18,12 +20,12 @@ These screenshots show the Android app in a test environment with fictional book
 | --- | --- |
 | <img src="docs/screenshots/collections.png" width="290" alt="openBOOX collections organized into folders and series"> | <img src="docs/screenshots/statistics.png" width="290" alt="openBOOX weekly reading statistics and daily chart"> |
 
-## Features in openBOOX 0.2.7
+## Features in openBOOX 0.2.13
 
 - **Resume reading.** Open a local book in NeoReader or return to Kindle or KOReader. If your Kindle installation offers its last-read-book widget, enable it in **Settings → Appearance and startup**. The reader app manages the reading position. [Android widget hosts](https://developer.android.com/develop/ui/views/appwidgets/host)
-- **Local library.** Search EPUB and PDF metadata and switch between list, cover, and compact views. Sort by last read, date added, file modification, title, author, series, or progress. Edit favorites, reading status, series, and personal reading lists.
+- **Local library.** Search EPUB, PDF, CBZ, and CBR metadata and switch between list, cover, and compact views. Sort by last read, date added, file modification, title, author, series, or progress. Edit favorites, reading status, series, and personal reading lists.
 - **Automatic collections.** Group folders with at least two books directly inside and recognize series from metadata or numbered titles and filenames. The unread filter keeps books in progress and hides collections when all their books are finished. A finished book can suggest the next available volume.
-- **Book import.** Browse a Calibre OPDS catalog or upload books and entire folders over Wi-Fi from a desktop browser. Both import methods support files up to 512 MiB and require write access to the selected library folder. Calibre authentication uses HTTPS and Basic Auth. [Calibre Content Server](https://manual.calibre-ebook.com/en/server.html)
+- **Book import.** Browse a Calibre, BookOrbit, or Komga OPDS catalog or upload books and entire folders over Wi-Fi from a desktop browser. Both import methods support files up to 512 MiB and require write access to the selected library folder. Calibre authentication uses HTTPS and Basic Auth. [Calibre Content Server](https://manual.calibre-ebook.com/en/server.html)
 - **Reading statistics.** View day, week, month, year, and all-time totals for BOOX reading time, recorded pages, books, completions, and annotations. Kindle and KOReader foreground time comes from Android usage data and is displayed separately. [BOOX Reading Dashboard](https://booxsupport.zendesk.com/hc/en-us/articles/10701454503572-Reading-Dashboard)
 - **Annotation export and diagnostics.** Export available NeoReader highlights and notes as Markdown or CSV. The diagnostic screen checks the BOOX metadata provider and can share a report that excludes book data and file paths.
 
@@ -35,6 +37,30 @@ These screenshots show the Android app in a test environment with fictional book
 4. To resume Kindle or KOReader, enable **Letzte Lese-App verwenden**. Grant Android usage access if openBOOX should also recognize readers opened elsewhere. You can cancel the startup countdown.
 
 For NeoReader, openBOOX uses the last available local book reported by BOOX. Kindle and KOReader open through their usual Android entry points. Access to NeoReader statistics, annotations, and the original file path in KOReader can depend on the BOOX firmware and the reader's permissions. See the [German guide](README.md) for BOOX setup and sync details.
+
+**Onleihe 3 and Libby.** Open the installed library app from **Apps** in openBOOX or grant Android usage access. With **Letzte Lese-App verwenden** enabled, the most recently detected reader appears under **Weiterlesen**. When openBOOX is the Android Home app, it first tries Libby’s shortcut to the most recently opened title. If the shortcut is unavailable, openBOOX launches Libby normally. Onleihe 3 opens through its normal Android entry point, which can bring an open reading view to the foreground. You can set **Meine Medien** as the startup screen in Onleihe 3. Returning directly to a loan and resuming offline are separate checks on BOOX. [Libby shortcut](https://github.com/hissinger/readblio/issues/13) · [Onleihe navigation](https://hilfe.onleihe.de/onleihe-3-hauptmenue-navigation/c-3655)
+
+### Read comics with CDisplayEx
+
+Open a local CBZ or CBR from the book details using **Öffnen mit …** and select **CDisplayEx** or **CDisplayEx Lite**. Enable **Letzte Lese-App verwenden** to show the last used CDisplayEx edition under **Weiterlesen**. Use the Android Home button to return to openBOOX. **Weiterlesen** brings the open comic back at the same page. After force-stopping CDisplayEx Lite, the test comic reopened on page 1. [Official Android app](https://www.cdisplayex.com/mobile/)
+
+<img src="docs/screenshots/cdisplayex.png" width="520" alt="Resume reading in CDisplayEx Lite on the openBOOX home screen">
+
+### Import from Komga
+
+<img src="docs/screenshots/import-catalogs.png" width="390" alt="Import menu with Calibre, Wi-Fi, BookOrbit, and Komga">
+
+Choose **Bibliothek → Bücher importieren → Komga-Katalog**. Enter your Komga server’s HTTPS address and your Komga account email and password. If your server uses a base path, enter the full OPDS 2 URL ending in `/opds/v2/catalog`. You can search the catalog for comics and series. Downloaded CBZ and CBR comics retain their covers and issue numbers offline and can be opened in NeoReader. [Komga OPDS documentation](https://komga.org/docs/guides/opds/)
+
+<img src="docs/screenshots/komga.png" width="640" alt="Two comics imported from Komga showing their catalog covers and issue numbers in openBOOX">
+
+### Import from BookOrbit
+
+Use **Bibliothek → Bücher importieren → BookOrbit-Katalog**. Enable OPDS in BookOrbit and create a separate OPDS account. Enter the server’s HTTPS address or the full OPDS URL ending in `/api/v1/opds`, along with the OPDS account credentials. Downloaded EPUBs and PDFs appear in the local library. Covers, series names, and volume numbers supplied by BookOrbit remain available offline. [BookOrbit OPDS documentation](https://bookorbit.app/opds)
+
+The OPDS import also downloads CBZ comics. openBOOX uses the catalog cover, the cover marked in `ComicInfo.xml`, or the first comic page. Series and issue numbers come from the catalog or embedded metadata. Open the downloaded comic in NeoReader or pick a compatible app via **Öffnen mit …**. [BookOrbit download formats](https://bookorbit.app/opds#downloads)
+
+BookOrbit and other compatible OPDS catalogs can also download CBR comics. openBOOX saves the original RAR archive and the supplied cover and series metadata locally for offline reading. [BookOrbit download formats](https://bookorbit.app/opds#downloads)
 
 ## Build and install
 

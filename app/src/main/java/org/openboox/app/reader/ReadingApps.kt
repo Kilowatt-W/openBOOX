@@ -1,22 +1,33 @@
 package org.openboox.app.reader
 
 import android.app.Activity
+import android.app.ActivityManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 import android.net.Uri
+import android.os.Process
 import android.os.StrictMode
 import org.openboox.app.R
+import org.openboox.app.library.BookFormat
 import org.openboox.app.resume.BookFolder
 import java.text.Collator
 
 internal object ReadingApps {
     const val KINDLE_PACKAGE = "com.amazon.kindle"
+    private const val ONLEIHE_PACKAGE = "de.divibib.onleihe"
+    private const val LIBBY_PACKAGE = "com.overdrive.mobile.android.libby"
+    private const val CDISPLAYEX_PACKAGE = "com.progdigy.cdisplay"
+    private const val CDISPLAYEX_LITE_PACKAGE = "com.progdigy.cdisplay.free"
+    private const val COMIC_RESUME_PREFERENCES = "cdisplayex_resume"
+    // Libby publishes this Android shortcut for its most recently opened title.
+    private const val LIBBY_CURRENT_TITLE_SHORTCUT = "2"
 
-    data class Reader(val name: String, val component: ComponentName)
+    data class Reader(val name: String, val component: ComponentName, val mime: String)
 
     fun viewIntent(document: Uri, mime: String): Intent = Intent(Intent.ACTION_VIEW).apply {
         setDataAndType(document, mime)
@@ -25,6 +36,10 @@ internal object ReadingApps {
 
     fun resumeLabel(packageName: String): Int? = when (packageName) {
         KINDLE_PACKAGE -> R.string.reading_app_kindle
+        ONLEIHE_PACKAGE -> R.string.reading_app_onleihe
+        LIBBY_PACKAGE -> R.string.reading_app_libby
+        CDISPLAYEX_PACKAGE -> R.string.reading_app_cdisplayex
+        CDISPLAYEX_LITE_PACKAGE -> R.string.reading_app_cdisplayex_lite
         "org.koreader.launcher", "org.koreader.launcher.fdroid" -> R.string.reading_app_koreader
         else -> null
     }
@@ -36,6 +51,19 @@ internal object ReadingApps {
     }
 
     fun reopen(activity: Activity, packageName: String): Int {
+        if (isCDisplayEx(packageName)) {
+            val preferences = activity.getSharedPreferences(COMIC_RESUME_PREFERENCES, Context.MODE_PRIVATE)
+            val document = preferences.getString(packageName, null)?.let(Uri::parse)
+            val mime = preferences.getString("$packageName.mime", null)
+            if (document != null && mime != null) {
+                val reader = compatibleWith(activity, document, mime)
+                    .firstOrNull { it.component.packageName == packageName }
+                if (reader != null) return launch(activity, document, reader)
+            }
+        }
+        if (packageName == LIBBY_PACKAGE && openLibbyCurrentTitle(activity)) {
+            return R.string.reader_external_requested
+        }
         val intent = activity.packageManager.getLaunchIntentForPackage(packageName)
             ?: return R.string.resume_reader_unavailable
         return try {
@@ -48,38 +76,86 @@ internal object ReadingApps {
         }
     }
 
+    private fun openLibbyCurrentTitle(activity: Activity): Boolean {
+        val launcher = activity.getSystemService(LauncherApps::class.java) ?: return false
+        return try {
+            if (!launcher.hasShortcutHostPermission()) return false
+            launcher.startShortcut(LIBBY_PACKAGE, LIBBY_CURRENT_TITLE_SHORTCUT, null, null, Process.myUserHandle())
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
+        } catch (_: SecurityException) {
+            false
+        } catch (_: IllegalStateException) {
+            false
+        }
+    }
+
     @Suppress("DEPRECATION")
     fun compatibleWith(context: Context, document: Uri, mime: String): List<Reader> {
         val packages = context.packageManager
         val order = Collator.getInstance().apply { strength = Collator.PRIMARY }
-        return packages.queryIntentActivities(viewIntent(document, mime), PackageManager.MATCH_DEFAULT_ONLY)
-            .asSequence()
-            .filter { it.activityInfo.exported && it.activityInfo.packageName != context.packageName }
-            .map { result ->
-                val component = ComponentName(result.activityInfo.packageName, result.activityInfo.name)
-                val label = when (component.packageName) {
-                    "org.koreader.launcher" -> "KOReader"
-                    "org.koreader.launcher.fdroid" -> "KOReader (F-Droid)"
-                    "com.onyx.kreader" -> "NeoReader"
-                    else -> result.loadLabel(packages).toString().ifBlank { component.packageName }
-                }
-                Reader(label, component)
+        val types = BookFormat.fromMime(mime)?.androidMimeTypes ?: listOf(mime)
+        return types.asSequence().flatMap { type ->
+            packages.queryIntentActivities(viewIntent(document, type), PackageManager.MATCH_DEFAULT_ONLY)
+                .asSequence()
+                .filter { it.activityInfo.exported && it.activityInfo.packageName != context.packageName }
+                .map { it to type }
+        }.map { (result, type) ->
+            val component = ComponentName(result.activityInfo.packageName, result.activityInfo.name)
+            val label = when (component.packageName) {
+                CDISPLAYEX_PACKAGE -> context.getString(R.string.reading_app_cdisplayex)
+                CDISPLAYEX_LITE_PACKAGE -> context.getString(R.string.reading_app_cdisplayex_lite)
+                "org.koreader.launcher" -> "KOReader"
+                "org.koreader.launcher.fdroid" -> "KOReader (F-Droid)"
+                "com.onyx.kreader" -> "NeoReader"
+                else -> result.loadLabel(packages).toString().ifBlank { component.packageName }
             }
+            Reader(label, component, type)
+        }
             .distinctBy { it.component.packageName }
             .sortedWith { a, b -> order.compare(a.name, b.name) }
             .toList()
     }
 
-    fun launch(activity: Activity, document: Uri, mime: String, reader: Reader): Int = try {
-        val file = when (reader.component.packageName) {
+    private fun isCDisplayEx(packageName: String): Boolean =
+        packageName == CDISPLAYEX_PACKAGE || packageName == CDISPLAYEX_LITE_PACKAGE
+
+    fun launch(activity: Activity, document: Uri, reader: Reader): Int = try {
+        val packageName = reader.component.packageName
+        val file = when (packageName) {
             "org.koreader.launcher", "org.koreader.launcher.fdroid" -> BookFolder.localFile(activity, document)
             else -> null
         }
         if (file == null) {
-            activity.startActivity(viewIntent(document, mime).setComponent(reader.component))
+            val intent = viewIntent(document, reader.mime).setComponent(reader.component)
+            if (isCDisplayEx(packageName)) {
+                val session = ComponentName(activity, ComicReaderSession::class.java)
+                val tasks = activity.getSystemService(ActivityManager::class.java).appTasks
+                val openTask = tasks.firstOrNull {
+                    val base = it.taskInfo.baseIntent
+                    base.component == session && base.data == document && base.type == reader.mime &&
+                        base.identifier == packageName
+                }
+                if (openTask?.taskInfo?.topActivity?.packageName == packageName) {
+                    openTask.moveToFront()
+                } else {
+                    openTask?.finishAndRemoveTask()
+                    activity.startActivity(Intent().setComponent(session)
+                        .setDataAndType(document, reader.mime)
+                        .setIdentifier(packageName)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT))
+                }
+                activity.getSharedPreferences(COMIC_RESUME_PREFERENCES, Context.MODE_PRIVATE).edit()
+                    .putString(packageName, document.toString())
+                    .putString("$packageName.mime", reader.mime)
+                    .apply()
+            } else {
+                activity.startActivity(intent)
+            }
         } else {
             // KOReader on BOOX can reopen a shared-storage path, but its resolved SAF path points at an internal mount.
-            val intent = Intent(Intent.ACTION_VIEW).setDataAndType(Uri.fromFile(file), mime)
+            val intent = Intent(Intent.ACTION_VIEW).setDataAndType(Uri.fromFile(file), reader.mime)
                 .setComponent(reader.component)
             val policy = StrictMode.getVmPolicy()
             try {

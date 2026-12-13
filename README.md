@@ -4,9 +4,11 @@ Deutsch · [English](README.en.md)
 
 openBOOX ist eine lokale Android-App für BOOX-E-Reader. Sie soll das Weiterlesen nach dem Einschalten vereinfachen und Bücher unter anderem nach letzter Lektüre und letzter Änderung sortieren. Die installierten Lese-Apps verwalten die Leseposition. Das erste Zielgerät ist das **BOOX Go Color 7 Gen II**.
 
-**[APK v0.2.7 herunterladen](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.7/openBOOX-0.2.7.apk)** · [Versionshinweise](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.7)
+**[APK v0.2.13 herunterladen](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.13/openBOOX-0.2.13.apk)** · [Versionshinweise](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.13)
 
 ## Screenshots
+
+<img src="docs/screenshots/version-0.2.13.png" width="290" alt="openBOOX-Startseite mit der Versionsanzeige 0.2.13">
 
 Die Screenshots zeigen die Android-App in einer Testumgebung mit fiktiven Büchern und Beispieldaten zur Lektüre.
 
@@ -18,23 +20,26 @@ Die Screenshots zeigen die Android-App in einer Testumgebung mit fiktiven Büche
 | --- | --- |
 | <img src="docs/screenshots/collections.png" width="290" alt="openBOOX-Sammlungen mit automatischen Ordnern und Serien"> | <img src="docs/screenshots/statistics.png" width="290" alt="openBOOX-Wochenstatistik mit Lesezeit und Leseseiten"> |
 
-## Funktionen in openBOOX 0.2.7
+## Funktionen in openBOOX 0.2.13
 
 - **Lesen** zeigt das aktuelle Buch, seinen Lesefortschritt und die zuletzt geöffneten Bücher. Wenn **Letzte Lese-App verwenden** aktiv ist, hat die zuletzt erkannte Kindle- oder KOReader-App Vorrang unter **Weiterlesen** und wird mit ihrem App-Icon dargestellt. Wenn deine Kindle-App das Widget für das zuletzt gelesene Buch anbietet, kannst du es unter **Einstellungen → Darstellung und Start → Kindle-Cover anzeigen** mit der Android-Freigabe einbinden. Das Widget zeigt die Daten direkt aus Kindle. [Android-Widget-Freigabe](https://developer.android.com/develop/ui/views/appwidgets/host)
 - **Bibliothek** durchsucht Titel, Autoren, Serien und weitere Metadaten. Sie sortiert nach letzter Lektüre, Hinzufügung, Dateiänderung, Titel, Autor, Serie oder Fortschritt und bietet Listen-, Cover- und Kompaktansicht.
-- **Buchdetails** zeigen Fortschritt und Serie. Hier lassen sich Favoriten, Lesestatus und die Zuordnung zu Leselisten ändern. **Öffnen mit …** bietet kompatible installierte Reader für das ausgewählte EPUB oder PDF an.
+- **Buchdetails** zeigen Fortschritt und Serie. Hier lassen sich Favoriten, Lesestatus und die Zuordnung zu Leselisten ändern. **Öffnen mit …** bietet kompatible installierte Reader für EPUB, PDF, CBZ und CBR an.
 - **Sammlungen** bündeln Autoren, Serien und persönliche Leselisten. **Apps** zeigt die installierten Apps mit Original-Icons im Raster. Deaktivierte Apps öffnen ihre Android-App-Info.
 - **Einstellungen** enthält Startansicht, Verzögerung, vier E-Ink-Designs und die BOOX-Diagnose.
 
-Der lokale SQLite-Index liest EPUBs und PDFs aus dem freigegebenen Ordner und seinen Unterordnern. openBOOX aktualisiert den Index beim Öffnen der App sowie über **Einlesen** und speichert Cover im lokalen Cache.
+Der lokale SQLite-Index liest EPUBs, PDFs, CBZ und CBR aus dem freigegebenen Ordner und seinen Unterordnern. openBOOX aktualisiert den Index beim Öffnen der App sowie über **Einlesen** und speichert Cover im lokalen Cache.
 
 Unter **Sammlungen → Ordner** erscheint jeder Ordner mit mindestens zwei Büchern, die direkt darin liegen. Tippe auf **Neu einlesen**, um Bücher und Gruppen aus dem freigegebenen Ordner zu aktualisieren. **Nur ungelesene Bücher** gilt gemeinsam für Bibliothek, Serien und Ordner. Begonnene Bücher bleiben sichtbar. Eine Serie oder ein Ordner wird ausgeblendet, sobald alle zugehörigen Bücher fertig sind. **Sammlungen → Serien** verwendet die Serienangaben aus den Metadaten und erkennt zusätzlich Reihen anhand von Titel und Dateiname. Zwei unterschiedliche Bandnummern mit demselben Titelanfang genügen für eine neue Serie. Die Bände erscheinen in numerischer Reihenfolge.
 
 ### Bücher importieren
 
+<img src="docs/screenshots/import-catalogs.png" width="390" alt="Importmenü mit Calibre, WLAN, BookOrbit und Komga">
+
 - **Bibliothek → Bücher importieren → Calibre-Katalog** öffnet den OPDS-Katalog des Calibre Content Servers. Gib die Serveradresse oder die OPDS-Adresse ein. Du kannst im Katalog suchen, stöbern und EPUBs oder PDFs herunterladen. Bei Anmeldung sind HTTPS und Basic Auth erforderlich. Serienangaben aus dem Katalog stehen beim nächsten Einlesen zur Verfügung. [Calibre Content Server](https://manual.calibre-ebook.com/en/server.html)
 - **Bibliothek → Bücher importieren → Vom PC per WLAN** zeigt eine Adresse für den Browser auf dem PC. PC und BOOX müssen im selben WLAN sein. Wähle im Browser einzelne EPUBs und PDFs oder einen ganzen Ordner. openBOOX übernimmt die Unterordner und liest die Bibliothek nach der Übertragung neu ein. Dateien mit demselben Namen im Zielordner werden übersprungen.
-- Wenn der Bücherordner bisher nur zum Lesen freigegeben ist, fragt openBOOX beim ersten Import nach einer Ordnerfreigabe mit Schreibzugriff. Beide Importwege unterstützen Dateien bis 512 MiB.
+- **Bibliothek → Bücher importieren → BookOrbit-Katalog** öffnet den BookOrbit-Katalog. Aktiviere in BookOrbit unter **Einstellungen → OPDS** den Katalog und lege ein separates OPDS-Konto an. Gib in openBOOX die HTTPS-Adresse des Servers oder den vollständigen OPDS-Link mit `/api/v1/opds` und die Zugangsdaten dieses Kontos ein. Heruntergeladene EPUBs und PDFs erscheinen in der lokalen Bibliothek. Katalogcover, Serienname und Bandnummer bleiben offline verfügbar, wenn BookOrbit sie bereitstellt. [BookOrbit-OPDS-Dokumentation](https://bookorbit.app/opds)
+- Wenn der Bücherordner bisher nur zum Lesen freigegeben ist, fragt openBOOX beim ersten Import nach einer Ordnerfreigabe mit Schreibzugriff. Die Importwege unterstützen Dateien bis 512 MiB.
 
 ### Serien und Anmerkungen
 
@@ -46,6 +51,20 @@ Unter **Sammlungen → Ordner** erscheint jeder Ordner mit mindestens zwei Büch
 **Statistik** steht direkt hinter **Sammlungen**. Über die Pfeile kannst du frühere Tage, Wochen, Monate und Jahre aufrufen. openBOOX zählt die vom BOOX gemeldete Lesezeit und berücksichtigt dieselbe erfasste Buchseite pro Tag einmal. Die Übersicht enthält außerdem abgeschlossene Bücher, Lesetage in Folge und markierte Stellen. In openBOOX neu als fertig markierte Bücher erhalten ein Abschlussdatum. [BOOX-Lesestatistik](https://booxsupport.zendesk.com/hc/en-us/articles/10701454503572-Reading-Dashboard)
 
 Mit Android-Nutzungszugriff speichert openBOOX die verfügbaren Tageswerte für die Vordergrundzeit in Kindle und KOReader lokal. Diese App-Zeiten umfassen auch Menüs und stehen getrennt von der BOOX-Lesezeit. [Android-Nutzungsstatistik](https://developer.android.com/reference/android/app/usage/UsageStats#getTotalTimeInForeground())
+
+### Comics als CBZ und CBR
+
+Du kannst lokale CBZ und CBR in den Buchdetails über **Öffnen mit … → CDisplayEx** oder **CDisplayEx Lite** öffnen. Aktiviere **Letzte Lese-App verwenden**, damit **Weiterlesen** die zuletzt genutzte Ausgabe von CDisplayEx anbietet. Mit der Android-Home-Taste kannst du zu openBOOX wechseln. **Weiterlesen** holt die offene Leseansicht an derselben Stelle zurück. Nach einem erzwungenen Stopp von CDisplayEx Lite öffnete sich der Testcomic wieder auf Seite 1. [Offizielle Android-App](https://www.cdisplayex.com/mobile/)
+
+<img src="docs/screenshots/cdisplayex.png" width="520" alt="Weiterlesen in CDisplayEx Lite auf der openBOOX-Startseite">
+
+Du findest **Komga-Katalog** unter **Bibliothek → Bücher importieren**. Gib die HTTPS-Adresse deines Komga-Servers und die E-Mail-Adresse samt Passwort deines Kontos ein. Wenn dein Server unter einem Unterpfad läuft, gib die vollständige OPDS-2-Adresse mit `/opds/v2/catalog` am Ende ein. Du kannst im Katalog nach Comics und Serien suchen. Heruntergeladene CBZ und CBR sind mit Cover und Heftnummer offline verfügbar und lassen sich in NeoReader öffnen. [Komga-OPDS-Dokumentation](https://komga.org/docs/guides/opds/)
+
+<img src="docs/screenshots/komga.png" width="640" alt="Zwei aus Komga importierte Comics mit farbigen Katalogcovern und Bandnummern in openBOOX">
+
+Du kannst CBZ-Comics aus einem OPDS-Katalog wie BookOrbit in den lokalen Bücherordner laden. openBOOX verwendet das Katalogcover, das in ComicInfo markierte Cover oder die erste Comicseite. Serien- und Heftnummern stammen aus dem Katalog oder der eingebetteten `ComicInfo.xml`. Tippe auf **In NeoReader öffnen** oder wähle unter **Öffnen mit …** eine kompatible Comic-App. [BookOrbit-Downloadformate](https://bookorbit.app/opds#downloads)
+
+openBOOX importiert auch CBR aus BookOrbit und anderen kompatiblen OPDS-Katalogen. Das RAR-Archiv bleibt unverändert im Bücherordner. openBOOX zeigt die vom Katalog gelieferten Cover und Serienangaben auch offline an. [BookOrbit-Downloadformate](https://bookorbit.app/opds#downloads)
 
 ## Automatisch weiterlesen
 
@@ -61,6 +80,8 @@ openBOOX sortiert die BOOX-Metadaten nach `lastAccess` und öffnet das jüngste 
 Aktiviere zusätzlich **Letzte Lese-App verwenden**, um nach dem Neustart Kindle, NeoReader oder KOReader zu öffnen. openBOOX merkt sich erfolgreiche Aufrufe dieser Apps aus dem Apps-Raster oder den Buchdetails. Über **Nutzungszugriff öffnen** kannst du erlauben, dass es auch außerhalb von openBOOX geöffnete Lese-Apps erkennt. Dafür fragt openBOOX lokal Androids Vordergrundereignisse ab und speichert nur das zuletzt geöffnete unterstützte App-Paket und den Startzeitpunkt.
 
 Für NeoReader bleibt die BOOX-Buchauswahl aktiv. Kindle und KOReader erhalten ihren normalen App-Start und verwalten Buch und Leseposition selbst.
+
+**Onleihe 3 und Libby.** Öffne die installierte Bibliotheks-App zunächst über **Apps** in openBOOX oder aktiviere den Nutzungszugriff für Android. Ist **Letzte Lese-App verwenden** an, erscheint die zuletzt erkannte Lese-App unter **Weiterlesen**. Ist openBOOX die Android-Start-App, versucht es in Libby zuerst die Android-Verknüpfung zum zuletzt geöffneten Titel. Falls die Verknüpfung fehlt, öffnet openBOOX Libby über den regulären App-Start. Onleihe 3 wird über ihren regulären App-Start geöffnet. Android kann dabei eine noch offene Leseansicht wieder anzeigen. In Onleihe 3 lässt sich **Meine Medien** als Startseite wählen. Der direkte Sprung zur Ausleihe und das Verhalten offline werden auf dem BOOX gesondert geprüft. [Libby-Verknüpfung](https://github.com/hissinger/readblio/issues/13) · [Onleihe-Navigation](https://hilfe.onleihe.de/onleihe-3-hauptmenue-navigation/c-3655)
 
 ## KOReader und Synchronisierung
 

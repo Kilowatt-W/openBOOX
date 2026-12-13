@@ -7,27 +7,26 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
 import org.openboox.app.R
+import org.openboox.app.library.BookFormat
 import org.openboox.app.reader.ReadingApps
 
 internal object NeoReader {
     const val PACKAGE_NAME = "com.onyx.kreader"
 
-    private const val EPUB = "application/epub+zip"
-    private const val PDF = "application/pdf"
-
     fun documentPicker(): Intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
         addCategory(Intent.CATEGORY_OPENABLE)
         type = "*/*"
-        putExtra(Intent.EXTRA_MIME_TYPES, arrayOf(EPUB, PDF))
+        putExtra(Intent.EXTRA_MIME_TYPES, BookFormat.entries.flatMap(BookFormat::androidMimeTypes).toTypedArray())
         putExtra(Intent.EXTRA_LOCAL_ONLY, true)
     }
 
     fun documentMimeType(resolver: ContentResolver, document: Uri): String? {
         if (document.scheme != ContentResolver.SCHEME_CONTENT) return null
 
-        return when (val mimeType = resolver.getType(document)) {
-            EPUB, PDF -> mimeType
-            null, "application/octet-stream" -> mimeTypeFromName(resolver, document)
+        val mime = resolver.getType(document)
+        return BookFormat.fromMime(mime)?.mime ?: when (mime) {
+            null, "application/octet-stream", "application/zip", "application/vnd.rar", "application/x-rar-compressed" ->
+                mimeTypeFromName(resolver, document)
             else -> null
         }
     }
@@ -37,15 +36,8 @@ internal object NeoReader {
             ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
             ?: return null
 
-        return bookMimeFromName(name)
+        return BookFormat.fromName(name)?.mime
     }
-
-    fun bookMimeFromName(name: String): String? =
-        when (name.substringAfterLast('.', "").lowercase()) {
-            "epub" -> EPUB
-            "pdf" -> PDF
-            else -> null
-        }
 
     fun launch(activity: Activity, document: Uri, mimeType: String): Int = try {
         activity.startActivity(openDocument(document, mimeType))
@@ -57,5 +49,5 @@ internal object NeoReader {
     }
 
     private fun openDocument(document: Uri, mimeType: String): Intent =
-        ReadingApps.viewIntent(document, mimeType).setPackage(PACKAGE_NAME)
+        ReadingApps.viewIntent(document, BookFormat.fromMime(mimeType)?.readerMime ?: mimeType).setPackage(PACKAGE_NAME)
 }

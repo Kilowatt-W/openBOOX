@@ -29,7 +29,7 @@
     <string name="stats_chart_value">%1$s · %2$s S.</string>
     <string name="stats_app_time">Zeit in Lese-Apps</string>
     <string name="stats_app_empty">Für diesen Zeitraum liegt keine App-Zeit vor.</string>
-    <string name="stats_app_help">Android-Vordergrundzeit für Kindle und KOReader, einschließlich Bibliothek und Menüs.</string>
+    <string name="stats_app_help">Android-Vordergrundzeit in unterstützten Lese-Apps, einschließlich Bibliothek und Menüs.</string>
     <string name="stats_library_total">Bücher gesamt</string>
     <string name="stats_duration_seconds">%1$d s</string>
     <string name="stats_duration_minutes">%1$d min</string>

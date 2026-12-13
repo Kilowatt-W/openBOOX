@@ -38,7 +38,7 @@ internal class AppsPane(private val activity: Activity, private val onAppOpened:
             onItemClickListener = AdapterView.OnItemClickListener { _, _, index, _ ->
                 val app = this@AppsPane.adapter.getItem(index)
                 val intent = if (app.enabled) {
-                    Intent.makeMainActivity(app.component)
+                    Intent.makeMainActivity(app.component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 } else {
                     val packageUri = Uri.fromParts("package", app.component.packageName, null)
                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri)

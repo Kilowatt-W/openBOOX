@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.2.13 · 2026-12-13
+
+- **BookOrbit** und **Komga** sind unter **Bibliothek → Bücher importieren** als OPDS-Kataloge verfügbar. BookOrbit lädt EPUB und PDF, Komga bietet Suche und Downloads für Comics.
+- Der OPDS-Import unterstützt CBZ und CBR mit offline verfügbaren Katalogcovern, Seriennamen und Bandnummern. Lokale CBZ-Dateien liefern bei Bedarf Cover und Metadaten aus `ComicInfo.xml` und den Bildseiten.
+- **CDisplayEx** und **CDisplayEx Lite** öffnen Comics über **Öffnen mit …**. Mit **Letzte Lese-App verwenden** führt **Weiterlesen** über Home zur offenen Leseansicht zurück.
+- **Onleihe 3 und Libby** erscheinen mit App-Icon unter **Weiterlesen**. Libby verwendet die Android-Verknüpfung zum zuletzt geöffneten Titel, wenn sie verfügbar ist. Die Statistik kann mit Android-Nutzungszugriff die Vordergrundzeit beider Apps erfassen.
+- Das Apps-Raster öffnet Apps in einer eigenen Android-Aufgabe, damit eine offene Leseansicht im Hintergrund verfügbar bleiben kann.
+
 ## 0.2.7 · 2026-12-12
 
 - **Einstellungen → Darstellung und Start** enthält den Schalter für das Kindle-Cover.
