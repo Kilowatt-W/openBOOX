@@ -4,11 +4,11 @@
 
 openBOOX is an Android launcher and local EPUB, PDF, CBZ, and CBR library for BOOX e-readers and tablets. It can return you to your last reading app after a reboot, organize local books into collections, and display BOOX reading statistics. The primary test device is the **BOOX Go Color 7 Gen II** with firmware **4.3.1**.
 
-**[Download APK v0.2.14](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.14/openBOOX-0.2.14.apk)** · [Release notes](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.14)
+**[Download APK v0.2.15](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.15/openBOOX-0.2.15.apk)** · [Release notes](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.15)
 
 ## Screenshots
 
-<img src="docs/screenshots/version-0.2.14.png" width="290" alt="openBOOX home screen showing version 0.2.14">
+<img src="docs/screenshots/version-0.2.15.png" width="290" alt="openBOOX home screen showing version 0.2.15">
 
 These screenshots show the Android app in a test environment with fictional books and sample reading activity.
 
@@ -20,7 +20,7 @@ These screenshots show the Android app in a test environment with fictional book
 | --- | --- |
 | <img src="docs/screenshots/collections.png" width="290" alt="openBOOX collections organized into folders and series"> | <img src="docs/screenshots/statistics.png" width="290" alt="openBOOX weekly reading statistics and daily chart"> |
 
-## Features in openBOOX 0.2.14
+## Features in openBOOX 0.2.15
 
 When switching between the main tabs, openBOOX requests a full E Ink refresh on supported BOOX devices.
 
@@ -41,6 +41,14 @@ When switching between the main tabs, openBOOX requests a full E Ink refresh on 
 For NeoReader, openBOOX uses the last available local book reported by BOOX. Kindle and KOReader open through their usual Android entry points. Access to NeoReader statistics, annotations, and the original file path in KOReader can depend on the BOOX firmware and the reader's permissions. See the [German guide](README.md) for BOOX setup and sync details.
 
 **Onleihe 3 and Libby.** Open the installed library app from **Apps** in openBOOX or grant Android usage access. With **Letzte Lese-App verwenden** enabled, the most recently detected reader appears under **Weiterlesen**. When openBOOX is the Android Home app, it first tries Libby’s shortcut to the most recently opened title. If the shortcut is unavailable, openBOOX launches Libby normally. Onleihe 3 opens through its normal Android entry point, which can bring an open reading view to the foreground. You can set **Meine Medien** as the startup screen in Onleihe 3. Returning directly to a loan and resuming offline are separate checks on BOOX. [Libby shortcut](https://github.com/hissinger/readblio/issues/13) · [Onleihe navigation](https://hilfe.onleihe.de/onleihe-3-hauptmenue-navigation/c-3655)
+
+### Read comics with Mihon
+
+Choose **Öffnen mit … → Für Mihon bereitstellen** in a local CBZ's book details and select the storage folder configured in Mihon. The copy appears under `local/Series/Comic.cbz`. Open it in Mihon under **Browse → Local source**. Launch Mihon from **Apps** in openBOOX or grant Android usage access. With **Letzte Lese-App verwenden** enabled, Mihon appears under **Weiterlesen**. [Mihon local source](https://mihon.app/docs/guides/local-source/)
+
+If BOOX freezes Mihon, enable it in BOOX App Management or exclude it from app freezing. [BOOX App Management](https://help.boox.com/653d4/914cc/c5927)
+
+<img src="docs/screenshots/mihon.png" width="520" alt="Resume reading in Mihon on the openBOOX home screen">
 
 ### Read comics with CDisplayEx
 

@@ -23,6 +23,8 @@ import org.openboox.app.boox.BooxReadingStatistics
 import org.openboox.app.boox.BooxScreenRefresh
 import org.openboox.app.boox.NeoReader
 import org.openboox.app.library.Book
+import org.openboox.app.library.BookFormat
+import org.openboox.app.library.MihonComic
 import org.openboox.app.library.BookIndex
 import org.openboox.app.library.LibraryImports
 import org.openboox.app.library.LibraryPreferences
@@ -67,6 +69,7 @@ class HomeActivity : Activity() {
     private var catalog: OpdsCatalogDialog? = null
     private var wifiImport: WifiImportDialog? = null
     private var pendingImport: ImportMode? = null
+    private var pendingMihonComic: MihonComic? = null
     private var pendingExport: File? = null
     private var preparingExport = false
 
@@ -116,6 +119,7 @@ class HomeActivity : Activity() {
             ?: CollectionMode.FOLDERS
         pendingImport = savedInstanceState?.getInt(STATE_IMPORT, -1)?.let(ImportMode.entries::getOrNull)
         pendingExport = savedInstanceState?.getString(STATE_EXPORT)?.let { File(cacheDir, it) }
+        pendingMihonComic = MihonComic.restore(savedInstanceState?.getStringArray(STATE_MIHON_COMIC))
         val period = savedInstanceState?.getInt(STATE_STATS_PERIOD, -1)?.let(StatisticsPeriod.entries::getOrNull)
         val day = savedInstanceState?.getLong(STATE_STATS_DAY)
         if (period != null && day != null) statisticsSelection = StatisticsSelection(period, LocalDate.ofEpochDay(day))
@@ -130,6 +134,7 @@ class HomeActivity : Activity() {
         outState.putInt(STATE_COLLECTION_MODE, collectionMode.ordinal)
         outState.putInt(STATE_IMPORT, pendingImport?.ordinal ?: -1)
         outState.putString(STATE_EXPORT, pendingExport?.name)
+        outState.putStringArray(STATE_MIHON_COMIC, pendingMihonComic?.saveState())
         outState.putInt(STATE_STATS_PERIOD, statisticsSelection.period.ordinal)
         outState.putLong(STATE_STATS_DAY, statisticsSelection.anchor.toEpochDay())
         super.onSaveInstanceState(outState)
@@ -344,6 +349,10 @@ class HomeActivity : Activity() {
             finishAnnotationExport(data?.data?.takeIf { resultCode == RESULT_OK })
             return
         }
+        if (requestCode == PICK_MIHON_FOLDER) {
+            finishMihonExport(data?.takeIf { resultCode == RESULT_OK })
+            return
+        }
         if (requestCode != PICK_IMPORT_FOLDER) return
         val mode = pendingImport
         pendingImport = null
@@ -537,14 +546,22 @@ class HomeActivity : Activity() {
         val document = book.file.uri
         val mime = book.file.mime
         val readers = ReadingApps.compatibleWith(this, document, mime)
-        if (readers.isEmpty()) {
+        val mihon = BookFormat.fromName(book.file.name) == BookFormat.CBZ &&
+            packageManager.getLaunchIntentForPackage(ReadingApps.MIHON_PACKAGE) != null
+        if (readers.isEmpty() && !mihon) {
             finishResume(R.string.reader_external_unavailable)
             return
         }
 
+        val options = readers.map(ReadingApps.Reader::name).toMutableList()
+        if (mihon) options.add(getString(R.string.mihon_export))
         AlertDialog.Builder(this)
             .setTitle(R.string.book_open_with)
-            .setItems(readers.map(ReadingApps.Reader::name).toTypedArray()) { _, position ->
+            .setItems(options.toTypedArray()) { _, position ->
+                if (position == readers.size) {
+                    exportToMihon(book)
+                    return@setItems
+                }
                 val reader = readers[position]
                 if (reader.component.packageName == NeoReader.PACKAGE_NAME) {
                     launch(document, mime)
@@ -559,6 +576,49 @@ class HomeActivity : Activity() {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun exportToMihon(book: Book) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.mihon_export)
+            .setMessage(R.string.mihon_export_folder)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.mihon_select_folder) { _, _ ->
+                val picker = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+                    .putExtra(Intent.EXTRA_LOCAL_ONLY, true)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                try {
+                    pendingMihonComic = MihonComic.from(book)
+                    startActivityForResult(picker, PICK_MIHON_FOLDER)
+                } catch (_: ActivityNotFoundException) {
+                    pendingMihonComic = null
+                    Toast.makeText(this, R.string.picker_unavailable, Toast.LENGTH_LONG).show()
+                }
+            }.show()
+    }
+
+    private fun finishMihonExport(result: Intent?) {
+        val comic = pendingMihonComic
+        pendingMihonComic = null
+        val folder = result?.data ?: return
+        if (comic == null || result.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION == 0) {
+            Toast.makeText(this, R.string.mihon_export_failed, Toast.LENGTH_LONG).show()
+            return
+        }
+        libraryWorker.execute {
+            val message = try {
+                if (comic.copyTo(contentResolver, imports, folder)) R.string.mihon_export_done
+                else R.string.mihon_export_exists
+            } catch (_: IOException) {
+                R.string.mihon_export_failed
+            } catch (_: RuntimeException) {
+                R.string.mihon_export_failed
+            }
+            runOnUiThread {
+                if (!isDestroyed) Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     private fun createReadingList(name: String) = changeLibrary {
@@ -729,6 +789,8 @@ class HomeActivity : Activity() {
         const val PICK_ANNOTATION_EXPORT = 21
         const val STATE_EXPORT = "pendingAnnotationExport"
         const val STATE_IMPORT = "pendingImport"
+        const val STATE_MIHON_COMIC = "pendingMihonComic"
+        const val PICK_MIHON_FOLDER = 190
         const val STATE_SEARCH = "search"
         const val STATE_COLLECTION_MODE = "collectionMode"
         const val STATE_STATS_PERIOD = "statisticsPeriod"

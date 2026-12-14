@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.2.15 · 2026-12-14
+
+- **Öffnen mit … → Für Mihon bereitstellen** kopiert lokale CBZ-Dateien in Mihons lokale Quelle. **Weiterlesen** zeigt Mihon mit App-Icon, wenn es als zuletzt verwendete Lese-App erkannt wurde.
+
 ## 0.2.14 · 2026-12-14
 
 - Beim Wechsel zwischen den Haupttabs fordert openBOOX auf unterstützten BOOX-Geräten eine E-Ink-Vollaktualisierung an, um Nachbilder der vorherigen Ansicht zu entfernen.

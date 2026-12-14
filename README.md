@@ -4,11 +4,11 @@ Deutsch · [English](README.en.md)
 
 openBOOX ist eine lokale Android-App für BOOX-E-Reader. Sie soll das Weiterlesen nach dem Einschalten vereinfachen und Bücher unter anderem nach letzter Lektüre und letzter Änderung sortieren. Die installierten Lese-Apps verwalten die Leseposition. Das erste Zielgerät ist das **BOOX Go Color 7 Gen II**.
 
-**[APK v0.2.14 herunterladen](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.14/openBOOX-0.2.14.apk)** · [Versionshinweise](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.14)
+**[APK v0.2.15 herunterladen](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.15/openBOOX-0.2.15.apk)** · [Versionshinweise](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.15)
 
 ## Screenshots
 
-<img src="docs/screenshots/version-0.2.14.png" width="290" alt="openBOOX-Startseite mit der Versionsanzeige 0.2.14">
+<img src="docs/screenshots/version-0.2.15.png" width="290" alt="openBOOX-Startseite mit der Versionsanzeige 0.2.15">
 
 Die Screenshots zeigen die Android-App in einer Testumgebung mit fiktiven Büchern und Beispieldaten zur Lektüre.
 
@@ -20,7 +20,7 @@ Die Screenshots zeigen die Android-App in einer Testumgebung mit fiktiven Büche
 | --- | --- |
 | <img src="docs/screenshots/collections.png" width="290" alt="openBOOX-Sammlungen mit automatischen Ordnern und Serien"> | <img src="docs/screenshots/statistics.png" width="290" alt="openBOOX-Wochenstatistik mit Lesezeit und Leseseiten"> |
 
-## Funktionen in openBOOX 0.2.14
+## Funktionen in openBOOX 0.2.15
 
 Beim Wechsel zwischen den Haupttabs fordert openBOOX auf unterstützten BOOX-Geräten eine E-Ink-Vollaktualisierung an.
 
@@ -55,6 +55,12 @@ Unter **Sammlungen → Ordner** erscheint jeder Ordner mit mindestens zwei Büch
 Mit Android-Nutzungszugriff speichert openBOOX die verfügbaren Tageswerte für die Vordergrundzeit in Kindle und KOReader lokal. Diese App-Zeiten umfassen auch Menüs und stehen getrennt von der BOOX-Lesezeit. [Android-Nutzungsstatistik](https://developer.android.com/reference/android/app/usage/UsageStats#getTotalTimeInForeground())
 
 ### Comics als CBZ und CBR
+
+Du kannst lokale CBZ in den Buchdetails über **Öffnen mit … → Für Mihon bereitstellen** in den in Mihon eingerichteten Speicherordner kopieren. Der Comic liegt dort unter `local/Serie/Comic.cbz` und erscheint in Mihon unter **Stöbern → Lokale Quelle**. Öffne Mihon zunächst über **Apps** in openBOOX oder aktiviere den Android-Nutzungszugriff. Wenn **Letzte Lese-App verwenden** aktiv ist, erscheint Mihon unter **Weiterlesen**. [Mihon Lokale Quelle](https://mihon.app/docs/guides/local-source/)
+
+Wenn BOOX Mihon einfriert, aktiviere Mihon in der BOOX-App-Verwaltung oder nimm es vom Einfrieren aus. [BOOX-App-Verwaltung](https://help.boox.com/653d4/914cc/c5927)
+
+<img src="docs/screenshots/mihon.png" width="520" alt="Weiterlesen in Mihon auf der openBOOX-Startseite">
 
 Du kannst lokale CBZ und CBR in den Buchdetails über **Öffnen mit … → CDisplayEx** oder **CDisplayEx Lite** öffnen. Aktiviere **Letzte Lese-App verwenden**, damit **Weiterlesen** die zuletzt genutzte Ausgabe von CDisplayEx anbietet. Mit der Android-Home-Taste kannst du zu openBOOX wechseln. **Weiterlesen** holt die offene Leseansicht an derselben Stelle zurück. Nach einem erzwungenen Stopp von CDisplayEx Lite öffnete sich der Testcomic wieder auf Seite 1. [Offizielle Android-App](https://www.cdisplayex.com/mobile/)
 

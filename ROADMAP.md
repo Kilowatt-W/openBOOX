@@ -13,7 +13,7 @@ Die vorhandene Funktion **Letzte Lese-App verwenden** soll sich auf eine persön
 
 ### 3. Comics und Manga
 
-- **CDisplayEx und CDisplayEx Lite** sind ab **0.2.13-dev** für lokale CBZ- und CBR-Dateien und **Weiterlesen** eingebunden. **Mihon** zunächst als wiederaufnehmbare App prüfen. Für eigene Kapitel unterstützt Mihon eine lokale Quelle mit eigener Ordnerstruktur. [CDisplayEx](https://play.google.com/store/apps/details?id=com.progdigy.cdisplay) · [Mihon Local Source](https://mihon.app/docs/guides/local-source/)
+- **CDisplayEx und CDisplayEx Lite** sind ab **0.2.13-dev** für lokale CBZ- und CBR-Dateien und **Weiterlesen** eingebunden. **Mihon** ist ab **0.2.15** als wiederaufnehmbare App eingebunden. Lokale CBZ-Dateien lassen sich aus den Buchdetails für Mihons lokale Quelle bereitstellen. [CDisplayEx](https://play.google.com/store/apps/details?id=com.progdigy.cdisplay) · [Mihon Local Source](https://mihon.app/docs/guides/local-source/)
 - **CBZ ist ab 0.2.10-dev in der lokalen Bibliothek.** openBOOX übernimmt Cover und Serienangaben aus OPDS oder `ComicInfo.xml` und gruppiert Comics wie EPUB und PDF. Die Übergabe erfolgt an NeoReader oder über **Öffnen mit …** an eine kompatible Comic-App. Ab 0.2.11-dev unterstützt der OPDS-Import auch CBR mit lokal gespeichertem Katalogcover und Serienangaben. [ComicInfo-Dokumentation](https://anansi-project.github.io/docs/comicinfo/documentation) · [Android-Dateifreigaben](https://developer.android.com/training/package-visibility/use-cases)
 - **Komga** steht ab **0.2.12-dev** als OPDS-2-Katalog mit Suche und lokalen CBZ- und CBR-Downloads zur Verfügung. openBOOX übernimmt Cover, Serie und Heftnummer. [Komga OPDS](https://komga.org/docs/guides/opds/)
 

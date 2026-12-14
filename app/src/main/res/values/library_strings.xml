@@ -13,6 +13,13 @@
     <string name="reading_app_onleihe">Onleihe 3</string>
     <string name="reading_app_libby">Libby</string>
     <string name="reading_app_koreader">KOReader</string>
+    <string name="reading_app_mihon">Mihon</string>
+    <string name="mihon_export">Für Mihon bereitstellen</string>
+    <string name="mihon_select_folder">Mihon-Speicherordner auswählen</string>
+    <string name="mihon_export_folder">Wähle den Speicherordner, den du in Mihon eingerichtet hast. openBOOX legt eine Kopie im Unterordner „local“ ab. Öffne den Comic danach in Mihon unter Stöbern → Lokale Quelle.</string>
+    <string name="mihon_export_done">Für Mihon kopiert. Öffne den Comic unter Stöbern → Lokale Quelle.</string>
+    <string name="mihon_export_exists">Eine Datei mit diesem Namen liegt bereits in Mihons lokaler Quelle.</string>
+    <string name="mihon_export_failed">Der Comic konnte nicht für Mihon kopiert werden.</string>
     <string name="reading_app_cdisplayex">CDisplayEx</string>
     <string name="reading_app_cdisplayex_lite">CDisplayEx Lite</string>
     <string name="reading_open_app">Weiterlesen in %1$s</string>

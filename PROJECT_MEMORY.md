@@ -147,4 +147,12 @@ Die Diagnose-APK 0.1.2-dev wurde per USB-ADB auf dem BOOX Go Color 7 Gen II inst
 
 - Die stabile Version 0.2.14 wurde mit Versionscode 23 signiert und auf demselben BOOX installiert. Versionsanzeige und genau eine Vollaktualisierung beim Wechsel von Lesen zur Bibliothek wurden erneut geprüft. Debug- und Release-Build, Android Lint und sieben automatisierte Tests liefen erfolgreich durch.
 
+## Mihon auf dem BOOX · 0.2.15-dev
+
+- Auf dem Go Color 7 Gen II mit Android 13 und BOOX-Firmware 4.3.1 wurde das offizielle Mihon 0.21.3 eingerichtet. Mihon liest CBZ aus seiner lokalen Quelle und bietet für diese Archive keinen Android-Dateieinstieg. openBOOX kopiert den gewählten CBZ über die Android-Ordnerfreigabe in die lokale Quelle. Die SHA-256-Prüfsumme der Kopie stimmte mit dem zuvor aus Komga importierten Archiv überein. [Mihon Local Source](https://mihon.app/docs/guides/local-source/)
+- Mit aktivem Flugmodus und ausgeschaltetem WLAN öffnete Mihon das lokale Testkapitel und blätterte von Seite 1 auf Seite 2. Nach Home kehrte **Weiterlesen in Mihon** zur offenen Seite 2 zurück. Alle 6.840 geprüften Pixel im Comicbereich stimmten überein. Die ursprünglichen Netzwerkeinstellungen wurden wiederhergestellt.
+- Der abschließende Build mit Versionscode 24 bestätigte den Offline-Rücksprung erneut. Debug-Build, Android Lint und acht automatisierte Tests liefen erfolgreich durch. Der neue Test prüft die Kopie in die Serienstruktur und dass ein erneuter Export eine vorhandene Datei erhält.
+
+- Die stabile Version 0.2.15 mit Versionscode 25 wurde mit der bisherigen Signatur als Update installiert. Debug- und Release-Build, Android Lint und acht automatisierte Tests waren erfolgreich. BOOX hatte Mihon beim ersten Versuch deaktiviert. Nach dem Wiederaktivieren zeigte **Weiterlesen in Mihon** im Flugmodus denselben Seiteninhalt. [BOOX-App-Verwaltung](https://help.boox.com/653d4/914cc/c5927)
+
 Die ursprünglichen Entwürfe sind unter [design/mockups](design/mockups/README.md) beschrieben.

@@ -27,6 +27,7 @@ import org.openboox.app.library.BookIndex
 import org.openboox.app.library.BookMetadata
 import org.openboox.app.library.LibraryImports
 import org.openboox.app.library.LibraryStore
+import org.openboox.app.library.MihonComic
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
@@ -226,6 +227,24 @@ class OpdsImportTest {
         val book = LibraryStore(context).use { BookIndex(context, it).refresh(folder, CancellationSignal()).books.single() }
         assertEquals(1.5, checkNotNull(book.series?.number), 0.0001)
         assertArrayEquals(epub, context.contentResolver.openInputStream(book.file.uri)?.use { it.readBytes() })
+    }
+
+    @Test
+    fun copiesLocalCbzIntoMihonSeriesFolderWithoutOverwriting() {
+        registerBooksFolder()
+        val data = cbz()
+        val resolver = context.contentResolver
+        val imports = LibraryImports(resolver)
+        val source = checkNotNull(imports.save(folder, listOf("Chapter 01.cbz"), data.inputStream(), data.size.toLong()))
+        val book = LibraryStore(context).use { BookIndex(context, it).refresh(folder, CancellationSignal()).books.single() }
+        val comic = checkNotNull(MihonComic.restore(MihonComic.from(book).saveState()))
+
+        assertTrue(comic.copyTo(resolver, imports, folder))
+        assertEquals(false, comic.copyTo(resolver, imports, folder))
+
+        val copy = DocumentsContract.buildDocumentUriUsingTree(folder, "root/local/Comic series/Chapter 01.cbz")
+        assertArrayEquals(data, resolver.openInputStream(copy)?.use { it.readBytes() })
+        assertArrayEquals(data, resolver.openInputStream(source)?.use { it.readBytes() })
     }
 
     @Test

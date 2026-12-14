@@ -19,6 +19,7 @@ import java.text.Collator
 
 internal object ReadingApps {
     const val KINDLE_PACKAGE = "com.amazon.kindle"
+    const val MIHON_PACKAGE = "app.mihon"
     private const val ONLEIHE_PACKAGE = "de.divibib.onleihe"
     private const val LIBBY_PACKAGE = "com.overdrive.mobile.android.libby"
     private const val CDISPLAYEX_PACKAGE = "com.progdigy.cdisplay"
@@ -36,6 +37,7 @@ internal object ReadingApps {
 
     fun resumeLabel(packageName: String): Int? = when (packageName) {
         KINDLE_PACKAGE -> R.string.reading_app_kindle
+        MIHON_PACKAGE -> R.string.reading_app_mihon
         ONLEIHE_PACKAGE -> R.string.reading_app_onleihe
         LIBBY_PACKAGE -> R.string.reading_app_libby
         CDISPLAYEX_PACKAGE -> R.string.reading_app_cdisplayex
