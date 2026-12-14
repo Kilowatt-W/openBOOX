@@ -22,11 +22,11 @@ These screenshots show the Android app in a test environment with fictional book
 
 ## Features in openBOOX 0.2.13
 
-- **Resume reading.** Open a local book in NeoReader or return to Kindle or KOReader. If your Kindle installation offers its last-read-book widget, enable it in **Settings → Appearance and startup**. The reader app manages the reading position. [Android widget hosts](https://developer.android.com/develop/ui/views/appwidgets/host)
+- **Resume reading.** Open a local book in NeoReader or return to a supported reader such as Kindle, KOReader, Onleihe 3, Libby, or CDisplayEx. If your Kindle installation offers its last-read-book widget, enable it in **Settings → Appearance and startup**. The reader app manages the reading position. [Android widget hosts](https://developer.android.com/develop/ui/views/appwidgets/host)
 - **Local library.** Search EPUB, PDF, CBZ, and CBR metadata and switch between list, cover, and compact views. Sort by last read, date added, file modification, title, author, series, or progress. Edit favorites, reading status, series, and personal reading lists.
 - **Automatic collections.** Group folders with at least two books directly inside and recognize series from metadata or numbered titles and filenames. The unread filter keeps books in progress and hides collections when all their books are finished. A finished book can suggest the next available volume.
 - **Book import.** Browse a Calibre, BookOrbit, or Komga OPDS catalog or upload books and entire folders over Wi-Fi from a desktop browser. Both import methods support files up to 512 MiB and require write access to the selected library folder. Calibre authentication uses HTTPS and Basic Auth. [Calibre Content Server](https://manual.calibre-ebook.com/en/server.html)
-- **Reading statistics.** View day, week, month, year, and all-time totals for BOOX reading time, recorded pages, books, completions, and annotations. Kindle and KOReader foreground time comes from Android usage data and is displayed separately. [BOOX Reading Dashboard](https://booxsupport.zendesk.com/hc/en-us/articles/10701454503572-Reading-Dashboard)
+- **Reading statistics.** View day, week, month, year, and all-time totals for BOOX reading time, recorded pages, books, completions, and annotations. Foreground time for supported apps such as Kindle, KOReader, Onleihe 3, Libby, and CDisplayEx comes from Android usage data and is displayed separately. [BOOX Reading Dashboard](https://help.boox.com/653d4/609a8/925e3)
 - **Annotation export and diagnostics.** Export available NeoReader highlights and notes as Markdown or CSV. The diagnostic screen checks the BOOX metadata provider and can share a report that excludes book data and file paths.
 
 ## Getting started
@@ -34,7 +34,7 @@ These screenshots show the Android app in a test environment with fictional book
 1. Build and install the app on a device running **Android 10 or later**. The app interface currently uses German labels.
 2. Open **Einstellungen** and use **Bücherordner auswählen** to grant access to your local books folder. Its subfolders become part of the library.
 3. For automatic resume, enable **Nach einem Neustart automatisch weiterlesen** and use **Start-App wechseln** to set openBOOX as your Android Home app. In the BOOX launcher, exclude openBOOX from the app freeze list.
-4. To resume Kindle or KOReader, enable **Letzte Lese-App verwenden**. Grant Android usage access if openBOOX should also recognize readers opened elsewhere. You can cancel the startup countdown.
+4. To return to the last supported reader, enable **Letzte Lese-App verwenden**. Grant Android usage access if openBOOX should also recognize readers opened elsewhere. You can cancel the startup countdown.
 
 For NeoReader, openBOOX uses the last available local book reported by BOOX. Kindle and KOReader open through their usual Android entry points. Access to NeoReader statistics, annotations, and the original file path in KOReader can depend on the BOOX firmware and the reader's permissions. See the [German guide](README.md) for BOOX setup and sync details.
 
