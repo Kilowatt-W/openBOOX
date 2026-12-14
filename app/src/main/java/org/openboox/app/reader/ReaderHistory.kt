@@ -4,7 +4,6 @@ import android.app.AppOpsManager
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Context
-import org.openboox.app.boox.NeoReader
 import java.util.concurrent.TimeUnit
 
 internal class ReaderHistory(private val context: Context) {
@@ -18,21 +17,23 @@ internal class ReaderHistory(private val context: Context) {
             context.packageName,
         ) == AppOpsManager.MODE_ALLOWED
 
-    fun remember(packageName: String): Boolean {
-        if (!supports(packageName)) return false
+    fun remember(packageName: String) {
         save(ReaderUse(packageName, System.currentTimeMillis()))
-        return true
     }
 
-    fun latest(): String? {
-        if (hasUsageAccess) lastForegroundReader()?.let(::save)
-        return preferences.getString(PACKAGE, null)?.takeIf(::supports)
+    fun latest(eligible: Set<String>): String? {
+        if (eligible.isEmpty()) return null
+        if (hasUsageAccess) lastForegroundReader(eligible)?.let(::save)
+        val legacyPackage = preferences.getString(PACKAGE, null)
+        val legacyTime = preferences.getLong(TIME, 0)
+        return eligible.mapNotNull { packageName ->
+            val recorded = preferences.getLong(useKey(packageName), 0)
+            val time = if (packageName == legacyPackage) maxOf(recorded, legacyTime) else recorded
+            time.takeIf { it > 0 }?.let { ReaderUse(packageName, it) }
+        }.maxByOrNull(ReaderUse::time)?.packageName
     }
 
-    private fun supports(packageName: String): Boolean =
-        packageName == NeoReader.PACKAGE_NAME || ReadingApps.resumeLabel(packageName) != null
-
-    private fun lastForegroundReader(): ReaderUse? {
+    private fun lastForegroundReader(eligible: Set<String>): ReaderUse? {
         val now = System.currentTimeMillis()
         val recent = try {
             context.getSystemService(UsageStatsManager::class.java).queryEvents(now - HISTORY_WINDOW, now)
@@ -44,7 +45,7 @@ internal class ReaderHistory(private val context: Context) {
         val event = UsageEvents.Event()
         while (recent.getNextEvent(event)) {
             val packageName = event.packageName ?: continue
-            if (event.eventType == UsageEvents.Event.ACTIVITY_RESUMED && supports(packageName) &&
+            if (event.eventType == UsageEvents.Event.ACTIVITY_RESUMED && packageName in eligible &&
                 (latest == null || event.timeStamp >= latest.time)
             ) {
                 latest = ReaderUse(packageName, event.timeStamp)
@@ -55,10 +56,13 @@ internal class ReaderHistory(private val context: Context) {
 
     @Synchronized
     private fun save(use: ReaderUse) {
-        if (use.time >= preferences.getLong(TIME, 0)) {
-            preferences.edit().putString(PACKAGE, use.packageName).putLong(TIME, use.time).apply()
+        val key = useKey(use.packageName)
+        if (use.time > preferences.getLong(key, 0)) {
+            preferences.edit().putLong(key, use.time).apply()
         }
     }
+
+    private fun useKey(packageName: String) = "last_used.$packageName"
 
     private data class ReaderUse(val packageName: String, val time: Long)
 

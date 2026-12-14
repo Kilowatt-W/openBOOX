@@ -155,4 +155,11 @@ Die Diagnose-APK 0.1.2-dev wurde per USB-ADB auf dem BOOX Go Color 7 Gen II inst
 
 - Die stabile Version 0.2.15 mit Versionscode 25 wurde mit der bisherigen Signatur als Update installiert. Debug- und Release-Build, Android Lint und acht automatisierte Tests waren erfolgreich. BOOX hatte Mihon beim ersten Versuch deaktiviert. Nach dem Wiederaktivieren zeigte **Weiterlesen in Mihon** im Flugmodus denselben Seiteninhalt. [BOOX-App-Verwaltung](https://help.boox.com/653d4/914cc/c5927)
 
+## Lese-App-Auswahl · 0.2.16-dev
+
+- Das signierte Update mit Versionscode 26 wurde auf dem Go Color 7 Gen II mit BOOX-Firmware 4.3.1 installiert. Debug-Build, Android Lint und zehn automatisierte Tests liefen erfolgreich durch. Zwei neue Tests prüfen die Filterung des paketweisen Verlaufs einschließlich des bisherigen Speicherformats und die ausdrücklich leere Auswahl.
+- Mit aktivem Android-Nutzungszugriff zeigte **Weiterlesen** bei allein ausgewähltem Kindle weiter Kindle, nachdem der Rechner in den Vordergrund gekommen war. Bei allein ausgewähltem Rechner blieb der Rechner nach dem Öffnen von Kindle die einzige Karte und ließ sich darüber starten. Bei keiner ausgewählten App fehlten sowohl die App-Karte als auch der NeoReader-Rückgriff. Die Standardauswahl wurde danach wiederhergestellt.
+
+- Die stabile Version 0.2.16 mit Versionscode 27 wurde mit der bisherigen Signatur auf dem BOOX als Update installiert. Debug- und Release-Build, Android Lint und zehn automatisierte Tests liefen erfolgreich durch. Die Startseite zeigte 0.2.16. Der Auswahldialog ließ sich öffnen, und das Abbrechen einer Änderung behielt die bisherige Auswahl bei.
+
 Die ursprünglichen Entwürfe sind unter [design/mockups](design/mockups/README.md) beschrieben.

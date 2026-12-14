@@ -4,11 +4,11 @@ Deutsch · [English](README.en.md)
 
 openBOOX ist eine lokale Android-App für BOOX-E-Reader. Sie soll das Weiterlesen nach dem Einschalten vereinfachen und Bücher unter anderem nach letzter Lektüre und letzter Änderung sortieren. Die installierten Lese-Apps verwalten die Leseposition. Das erste Zielgerät ist das **BOOX Go Color 7 Gen II**.
 
-**[APK v0.2.15 herunterladen](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.15/openBOOX-0.2.15.apk)** · [Versionshinweise](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.15)
+**[APK v0.2.16 herunterladen](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.16/openBOOX-0.2.16.apk)** · [Versionshinweise](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.16)
 
 ## Screenshots
 
-<img src="docs/screenshots/version-0.2.15.png" width="290" alt="openBOOX-Startseite mit der Versionsanzeige 0.2.15">
+<img src="docs/screenshots/version-0.2.16.png" width="290" alt="openBOOX-Startseite mit der Versionsanzeige 0.2.16">
 
 Die Screenshots zeigen die Android-App in einer Testumgebung mit fiktiven Büchern und Beispieldaten zur Lektüre.
 
@@ -20,7 +20,7 @@ Die Screenshots zeigen die Android-App in einer Testumgebung mit fiktiven Büche
 | --- | --- |
 | <img src="docs/screenshots/collections.png" width="290" alt="openBOOX-Sammlungen mit automatischen Ordnern und Serien"> | <img src="docs/screenshots/statistics.png" width="290" alt="openBOOX-Wochenstatistik mit Lesezeit und Leseseiten"> |
 
-## Funktionen in openBOOX 0.2.15
+## Funktionen in openBOOX 0.2.16
 
 Beim Wechsel zwischen den Haupttabs fordert openBOOX auf unterstützten BOOX-Geräten eine E-Ink-Vollaktualisierung an.
 
@@ -75,6 +75,10 @@ Du kannst CBZ-Comics aus einem OPDS-Katalog wie BookOrbit in den lokalen Bücher
 openBOOX importiert auch CBR aus BookOrbit und anderen kompatiblen OPDS-Katalogen. Das RAR-Archiv bleibt unverändert im Bücherordner. openBOOX zeigt die vom Katalog gelieferten Cover und Serienangaben auch offline an. [BookOrbit-Downloadformate](https://bookorbit.app/opds#downloads)
 
 ## Automatisch weiterlesen
+
+Mit **Letzte Lese-App verwenden → Lese-Apps auswählen** kannst du jede installierte App mit Android-Starteintrag für **Weiterlesen** auswählen. openBOOX überspringt abgewählte und deaktivierte Apps. Ist NeoReader abgewählt, entfällt auch der automatische Rückgriff auf das zuletzt gelesene lokale Buch. Ohne Auswahl startet **Weiterlesen** keine App.
+
+<img src="docs/screenshots/reader-selection.png" width="520" alt="Beispiel für die Lese-App-Auswahl mit Kindle und KOReader">
 
 1. Öffne im BOOX-Launcher **Apps → Freeze-Einstellungen** über das Schneeflockensymbol und schalte das Einfrieren für **openBOOX** aus.
 2. Wähle in den openBOOX-Einstellungen unter **Bücherordner auswählen** den lokalen Ordner, in dem deine Bücher liegen. Die Lesefreigabe gilt auch für Unterordner.

@@ -85,6 +85,7 @@ class HomeActivity : Activity() {
     private var screen = Screen.READING
     private var collectionMode = CollectionMode.FOLDERS
     private var visibleReader: String? = null
+    private var resumeReaders = emptySet<String>()
     private var readerRefresh = 0
     private var search = ""
     private var libraryPane: LibraryPane? = null
@@ -151,6 +152,10 @@ class HomeActivity : Activity() {
             recreate()
             return
         }
+        resumeReaders = if (settings.useLastReader) {
+            val selected = settings.selectedReaderPackages ?: ReadingApps.defaultPackages
+            ReadingApps.installedReaders(this).mapNotNull { it.packageName.takeIf(selected::contains) }.toSet()
+        } else emptySet()
         refreshVisibleReader()
         if (screen == Screen.READING) show(Screen.READING)
         refresh()
@@ -229,7 +234,7 @@ class HomeActivity : Activity() {
             Screen.READING -> ReadingPane(
                 this, ::details, ::openBook, { show(Screen.LIBRARY) }, ::openReaderApp,
                 kindleWidget,
-            ).create(snapshot.books, settings.folder != null, visibleReader)
+            ).create(snapshot.books, settings.folder != null, visibleReader, canResumeLocalBook())
             Screen.LIBRARY -> LibraryPane(this, preferences, search, { search = it }, { refresh() }, ::chooseImport, ::details)
                 .also { pane ->
                     libraryPane = pane
@@ -661,12 +666,11 @@ class HomeActivity : Activity() {
 
     private fun refreshVisibleReader() {
         val request = ++readerRefresh
-        if (!settings.useLastReader) {
-            updateVisibleReader(null)
-            return
-        }
+        val eligible = resumeReaders
+        if (visibleReader !in eligible) updateVisibleReader(null)
+        if (eligible.isEmpty()) return
         readerWorker.execute {
-            val reader = readerHistory.latest()
+            val reader = readerHistory.latest(eligible)
             runOnUiThread {
                 if (!isDestroyed && request == readerRefresh) updateVisibleReader(reader)
             }
@@ -674,17 +678,17 @@ class HomeActivity : Activity() {
     }
 
     private fun updateVisibleReader(packageName: String?) {
-        val external = packageName?.takeIf { ReadingApps.resumeLabel(it) != null }
+        val external = packageName?.takeIf { it in resumeReaders && it != NeoReader.PACKAGE_NAME }
         if (visibleReader == external) return
         visibleReader = external
         if (screen == Screen.READING) show(Screen.READING)
     }
 
     private fun rememberReader(packageName: String) {
-        if (settings.useLastReader && readerHistory.remember(packageName)) {
-            readerRefresh++
-            updateVisibleReader(packageName)
-        }
+        if (packageName !in resumeReaders) return
+        readerHistory.remember(packageName)
+        readerRefresh++
+        updateVisibleReader(packageName)
     }
 
     private fun openReaderApp(packageName: String) {
@@ -693,13 +697,18 @@ class HomeActivity : Activity() {
     }
 
     private fun reopenReaderApp(packageName: String) {
+        if (packageName !in resumeReaders) return
         val result = ReadingApps.reopen(this, packageName)
         if (result == R.string.reader_external_requested) rememberReader(packageName)
         finishResume(result)
     }
 
+    private fun canResumeLocalBook(): Boolean =
+        !settings.useLastReader || NeoReader.PACKAGE_NAME in resumeReaders
+
     private fun scheduleResume() {
-        if (!canOpen() || cancel.visibility == View.VISIBLE || !settings.hasPendingBoot) return
+        if (!canOpen() || cancel.visibility == View.VISIBLE || !settings.hasPendingBoot ||
+            (settings.useLastReader && resumeReaders.isEmpty())) return
         val delay = display.resumeDelay
         setBusy(resources.getQuantityString(R.plurals.resume_countdown_seconds, delay, delay))
         handler.postDelayed(startLookup, delay * 1000L)
@@ -712,18 +721,23 @@ class HomeActivity : Activity() {
         }
         val folder = settings.folder
         val useLastReader = settings.useLastReader
+        val eligible = resumeReaders
+        val allowLocalBook = canResumeLocalBook()
         val cancellation = CancellationSignal()
         lookup = cancellation
         setBusy(getString(if (useLastReader) R.string.resume_reader_checking else R.string.resume_checking))
         readerWorker.execute {
-            val lastReader = if (useLastReader) readerHistory.latest() else null
+            val lastReader = readerHistory.latest(eligible)
             if (lastReader != null && lastReader != NeoReader.PACKAGE_NAME) {
                 completeLookup(cancellation) { reopenReaderApp(lastReader) }
                 return@execute
             }
             val result = try {
-                if (folder == null) LatestBook.Result.Unavailable(R.string.resume_folder_required)
-                else LatestBook.find(applicationContext, folder, cancellation)
+                when {
+                    !allowLocalBook -> LatestBook.Result.Unavailable(R.string.resume_no_selected_reader)
+                    folder == null -> LatestBook.Result.Unavailable(R.string.resume_folder_required)
+                    else -> LatestBook.find(applicationContext, folder, cancellation)
+                }
             } catch (_: OperationCanceledException) {
                 return@execute
             }

@@ -4,11 +4,11 @@
 
 openBOOX is an Android launcher and local EPUB, PDF, CBZ, and CBR library for BOOX e-readers and tablets. It can return you to your last reading app after a reboot, organize local books into collections, and display BOOX reading statistics. The primary test device is the **BOOX Go Color 7 Gen II** with firmware **4.3.1**.
 
-**[Download APK v0.2.15](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.15/openBOOX-0.2.15.apk)** · [Release notes](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.15)
+**[Download APK v0.2.16](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.16/openBOOX-0.2.16.apk)** · [Release notes](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.16)
 
 ## Screenshots
 
-<img src="docs/screenshots/version-0.2.15.png" width="290" alt="openBOOX home screen showing version 0.2.15">
+<img src="docs/screenshots/version-0.2.16.png" width="290" alt="openBOOX home screen showing version 0.2.16">
 
 These screenshots show the Android app in a test environment with fictional books and sample reading activity.
 
@@ -20,7 +20,7 @@ These screenshots show the Android app in a test environment with fictional book
 | --- | --- |
 | <img src="docs/screenshots/collections.png" width="290" alt="openBOOX collections organized into folders and series"> | <img src="docs/screenshots/statistics.png" width="290" alt="openBOOX weekly reading statistics and daily chart"> |
 
-## Features in openBOOX 0.2.15
+## Features in openBOOX 0.2.16
 
 When switching between the main tabs, openBOOX requests a full E Ink refresh on supported BOOX devices.
 
@@ -32,6 +32,10 @@ When switching between the main tabs, openBOOX requests a full E Ink refresh on 
 - **Annotation export and diagnostics.** Export available NeoReader highlights and notes as Markdown or CSV. The diagnostic screen checks the BOOX metadata provider and can share a report that excludes book data and file paths.
 
 ## Getting started
+
+Enable **Letzte Lese-App verwenden** and tap **Lese-Apps auswählen** to choose installed apps for **Weiterlesen**. openBOOX skips deselected and disabled apps. Deselecting NeoReader also removes the fallback to the last local book. With an empty selection, automatic resume launches no app.
+
+<img src="docs/screenshots/reader-selection.png" width="520" alt="Example reader selection showing Kindle and KOReader">
 
 1. Build and install the app on a device running **Android 10 or later**. The app interface currently uses German labels.
 2. Open **Einstellungen** and use **Bücherordner auswählen** to grant access to your local books folder. Its subfolders become part of the library.

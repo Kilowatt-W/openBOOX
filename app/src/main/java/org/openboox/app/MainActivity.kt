@@ -1,6 +1,7 @@
 package org.openboox.app
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -17,6 +18,7 @@ import org.openboox.app.boox.BooxDiagnostics
 import org.openboox.app.boox.NeoReader
 import org.openboox.app.reader.KindleBookWidget
 import org.openboox.app.reader.ReaderHistory
+import org.openboox.app.reader.ReadingApps
 import org.openboox.app.resume.BookFolder
 import org.openboox.app.resume.ResumeSettings
 import java.util.concurrent.Executors
@@ -32,6 +34,7 @@ class MainActivity : Activity() {
     private val display by lazy { DisplaySettings(this) }
     private lateinit var autoResume: Switch
     private lateinit var useLastReader: Switch
+    private lateinit var readerSelection: Button
     private lateinit var usageStatus: TextView
     private lateinit var usageAccess: Button
 
@@ -67,6 +70,8 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.choose_book_folder).setOnClickListener { chooseBookFolder() }
         findViewById<Button>(R.id.choose_start_app).setOnClickListener { openHomeSettings() }
         useLastReader = findViewById(R.id.resume_use_last_reader)
+        readerSelection = findViewById(R.id.resume_reader_selection)
+        readerSelection.setOnClickListener { chooseReaders() }
         usageStatus = findViewById(R.id.resume_usage_status)
         usageAccess = findViewById(R.id.resume_usage_access)
         useLastReader.setOnCheckedChangeListener { _, checked ->
@@ -127,6 +132,7 @@ class MainActivity : Activity() {
         autoResume.isEnabled = folder != null || resumeSettings.useLastReader || resumeSettings.enabled
         autoResume.isChecked = resumeSettings.enabled
         useLastReader.isChecked = resumeSettings.useLastReader
+        readerSelection.visibility = if (resumeSettings.useLastReader) View.VISIBLE else View.GONE
         if (resumeSettings.useLastReader) {
             val hasAccess = readerHistory.hasUsageAccess
             usageStatus.setText(if (hasAccess) R.string.resume_usage_allowed else R.string.resume_usage_optional)
@@ -145,6 +151,26 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.start_app_status).setText(
             if (resumeSettings.isDefaultHome) R.string.resume_home_selected else R.string.resume_home_required,
         )
+    }
+
+    private fun chooseReaders() {
+        val readers = ReadingApps.installedReaders(this)
+        val configured = resumeSettings.selectedReaderPackages ?: ReadingApps.defaultPackages
+        val selected = readers.mapNotNull { it.packageName.takeIf(configured::contains) }.toMutableSet()
+        AlertDialog.Builder(this).setTitle(R.string.resume_reader_selection)
+            .setMultiChoiceItems(readers.map(ReadingApps.InstalledReader::name).toTypedArray(),
+                readers.map { it.packageName in selected }.toBooleanArray()) { _, position, checked ->
+                val packageName = readers[position].packageName
+                if (checked) selected.add(packageName) else selected.remove(packageName)
+            }
+            .setNeutralButton(R.string.resume_reader_defaults) { _, _ ->
+                resumeSettings.selectedReaderPackages = null
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.resume_reader_save) { _, _ ->
+                resumeSettings.selectedReaderPackages = selected
+            }
+            .show()
     }
 
     @Suppress("DEPRECATION")

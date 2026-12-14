@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.2.16 · 2026-12-14
+
+- Unter **Einstellungen → Lese-Apps auswählen** legst du fest, welche installierten Apps für **Weiterlesen** und den automatischen Lesestart infrage kommen.
+
 ## 0.2.15 · 2026-12-14
 
 - **Öffnen mit … → Für Mihon bereitstellen** kopiert lokale CBZ-Dateien in Mihons lokale Quelle. **Weiterlesen** zeigt Mihon mit App-Icon, wenn es als zuletzt verwendete Lese-App erkannt wurde.

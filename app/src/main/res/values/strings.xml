@@ -46,6 +46,10 @@
     <string name="resume_home_settings_unavailable">Die Einstellung für die Android-Start-App ist auf diesem Gerät nicht verfügbar.</string>
     <string name="resume_enabled">Nach einem Neustart automatisch weiterlesen</string>
     <string name="resume_use_last_reader">Letzte Lese-App verwenden</string>
+    <string name="resume_reader_selection">Lese-Apps auswählen</string>
+    <string name="resume_reader_save">Speichern</string>
+    <string name="resume_reader_defaults">Standard</string>
+    <string name="resume_no_selected_reader">Keine ausgewählte Lese-App zum Weiterlesen verfügbar.</string>
     <string name="resume_usage_allowed">openBOOX erkennt auch außerhalb von openBOOX geöffnete Lese-Apps.</string>
     <string name="resume_usage_optional">openBOOX merkt sich unterstützte Lese-Apps, die du hier öffnest. Mit Nutzungszugriff erkennt es auch außerhalb von openBOOX geöffnete Lese-Apps.</string>
     <string name="resume_usage_access">Nutzungszugriff öffnen</string>

@@ -4,7 +4,7 @@
 
 ### 1. Lese-Apps frei auswählen
 
-Die vorhandene Funktion **Letzte Lese-App verwenden** soll sich auf eine persönliche Auswahl installierter Lese-Apps erweitern lassen. Ausgewählte Apps erhalten ihr eigenes Icon unter **Weiterlesen**. openBOOX kann sie nach einem Neustart öffnen und bei erteiltem Android-Nutzungszugriff auch Aufrufe erkennen, die außerhalb von openBOOX gestartet wurden. Buchbezogene Karten kommen infrage, wenn die App dafür ein offizielles Widget oder eine öffentliche Verknüpfung bereitstellt. [Android-Launcher-API](https://developer.android.com/reference/android/content/pm/LauncherApps)
+Ab 0.2.16 lässt sich unter **Letzte Lese-App verwenden** festlegen, welche installierten Apps unter **Weiterlesen** und beim automatischen Lesestart berücksichtigt werden. Mit Android-Nutzungszugriff erkennt openBOOX auch ausgewählte Apps, die außerhalb von openBOOX geöffnet wurden. Buchbezogene Karten kommen infrage, wenn die App dafür ein offizielles Widget oder eine öffentliche Verknüpfung bereitstellt. [Android-Launcher-API](https://developer.android.com/reference/android/content/pm/LauncherApps)
 
 ### 2. Bibliotheks-Apps
 

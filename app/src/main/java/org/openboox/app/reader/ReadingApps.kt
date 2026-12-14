@@ -13,6 +13,7 @@ import android.net.Uri
 import android.os.Process
 import android.os.StrictMode
 import org.openboox.app.R
+import org.openboox.app.boox.NeoReader
 import org.openboox.app.library.BookFormat
 import org.openboox.app.resume.BookFolder
 import java.text.Collator
@@ -29,6 +30,45 @@ internal object ReadingApps {
     private const val LIBBY_CURRENT_TITLE_SHORTCUT = "2"
 
     data class Reader(val name: String, val component: ComponentName, val mime: String)
+    data class InstalledReader(val packageName: String, val name: String)
+
+    val defaultPackages = setOf(
+        NeoReader.PACKAGE_NAME, KINDLE_PACKAGE, ONLEIHE_PACKAGE, LIBBY_PACKAGE, MIHON_PACKAGE,
+        CDISPLAYEX_PACKAGE, CDISPLAYEX_LITE_PACKAGE, "org.koreader.launcher", "org.koreader.launcher.fdroid",
+    )
+
+    @Suppress("DEPRECATION")
+    fun installedReaders(context: Context): List<InstalledReader> {
+        val packages = context.packageManager
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val available = packages.queryIntentActivities(launcher, 0).asSequence()
+            .filter { it.activityInfo.exported && it.activityInfo.packageName != context.packageName }
+            .map { it.activityInfo.packageName }
+            .toMutableSet()
+        try {
+            if (packages.getApplicationInfo(NeoReader.PACKAGE_NAME, 0).enabled) {
+                available.add(NeoReader.PACKAGE_NAME)
+            }
+        } catch (_: PackageManager.NameNotFoundException) {
+            // Other Android devices may not ship NeoReader.
+        }
+        val order = Collator.getInstance().apply { strength = Collator.PRIMARY }
+        return available.map { InstalledReader(it, displayName(context, it)) }
+            .sortedWith { a, b -> order.compare(a.name, b.name).takeIf { it != 0 }
+                ?: a.packageName.compareTo(b.packageName) }
+    }
+
+    fun displayName(context: Context, packageName: String): String {
+        if (packageName == NeoReader.PACKAGE_NAME) return context.getString(R.string.reading_app_neoreader)
+        resumeLabel(packageName)?.let { return context.getString(it) }
+        val packages = context.packageManager
+        return try {
+            packages.getApplicationLabel(packages.getApplicationInfo(packageName, 0))
+                .toString().ifBlank { packageName }
+        } catch (_: PackageManager.NameNotFoundException) {
+            packageName
+        }
+    }
 
     fun viewIntent(document: Uri, mime: String): Intent = Intent(Intent.ACTION_VIEW).apply {
         setDataAndType(document, mime)

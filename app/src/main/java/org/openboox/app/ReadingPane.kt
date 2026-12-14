@@ -21,7 +21,7 @@ internal class ReadingPane(
     private val reopenReader: (String) -> Unit,
     private val kindleWidget: KindleBookWidget? = null,
 ) {
-    fun create(books: List<Book>, hasFolder: Boolean, readerPackage: String?): View {
+    fun create(books: List<Book>, hasFolder: Boolean, readerPackage: String?, allowLocalBook: Boolean): View {
         val recent = books.filter { it.lastRead > 0 }.sortedByDescending(Book::lastRead)
         val body = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         body.addView(context.label(context.getString(R.string.reading_title), 27f).apply {
@@ -29,14 +29,16 @@ internal class ReadingPane(
             isAccessibilityHeading = true
             setPadding(0, context.dp(8), 0, context.dp(12))
         })
-        val externalLabel = readerPackage?.let(ReadingApps::resumeLabel)
-        val current = recent.firstOrNull()
-        if (readerPackage != null && externalLabel != null) {
-            showExternalReader(body, readerPackage, context.getString(externalLabel))
+        val current = recent.firstOrNull()?.takeIf { allowLocalBook }
+        if (readerPackage != null) {
+            showExternalReader(body, readerPackage, ReadingApps.displayName(context, readerPackage))
         } else if (current == null) {
-            body.addView(context.label(context.getString(
-                if (hasFolder) R.string.reading_empty else R.string.resume_folder_required,
-            )))
+            val message = when {
+                !allowLocalBook -> R.string.resume_no_selected_reader
+                hasFolder -> R.string.reading_empty
+                else -> R.string.resume_folder_required
+            }
+            body.addView(context.label(context.getString(message)))
             body.addView(context.action(context.getString(R.string.nav_library), openLibrary))
         } else {
             val feature = LayoutInflater.from(context).inflate(R.layout.reading_feature, body, false)
@@ -51,9 +53,10 @@ internal class ReadingPane(
             feature.findViewById<android.widget.ImageView>(R.id.reading_cover).setOnClickListener { showBook(current) }
             body.addView(feature)
         }
-        val history = if (externalLabel != null) recent else recent.drop(1)
+        val featuredLocalBook = readerPackage == null && current != null
+        val history = if (featuredLocalBook) recent.drop(1) else recent
         if (history.isNotEmpty()) {
-            val heading = if (externalLabel != null) R.string.reading_recent_local else R.string.reading_recent
+            val heading = if (featuredLocalBook) R.string.reading_recent else R.string.reading_recent_local
             body.addView(context.label(context.getString(heading), 21f).apply {
                 typeface = Typeface.DEFAULT_BOLD
                 isAccessibilityHeading = true

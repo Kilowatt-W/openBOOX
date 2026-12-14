@@ -13,6 +13,7 @@
     <string name="reading_app_onleihe">Onleihe 3</string>
     <string name="reading_app_libby">Libby</string>
     <string name="reading_app_koreader">KOReader</string>
+    <string name="reading_app_neoreader">NeoReader</string>
     <string name="reading_app_mihon">Mihon</string>
     <string name="mihon_export">Für Mihon bereitstellen</string>
     <string name="mihon_select_folder">Mihon-Speicherordner auswählen</string>

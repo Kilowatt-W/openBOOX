@@ -25,6 +25,10 @@ internal class ResumeSettings(private val context: Context) {
         get() = preferences.getBoolean(USE_LAST_READER, false)
         set(value) { preferences.edit().putBoolean(USE_LAST_READER, value).apply() }
 
+    var selectedReaderPackages: Set<String>?
+        get() = preferences.getStringSet(READER_PACKAGES, null)?.toSet()
+        set(value) { preferences.edit().putStringSet(READER_PACKAGES, value?.toSet()).apply() }
+
     val isDefaultHome: Boolean
         get() = context.getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_HOME)
 
@@ -90,6 +94,7 @@ internal class ResumeSettings(private val context: Context) {
     private companion object {
         const val ENABLED = "enabled"
         const val USE_LAST_READER = "use_last_reader"
+        const val READER_PACKAGES = "selected_reader_packages"
         const val FOLDER = "folder"
         const val HANDLED_BOOT = "handled_boot"
     }
