@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.2.14 · 2026-12-14
+
+- Beim Wechsel zwischen den Haupttabs fordert openBOOX auf unterstützten BOOX-Geräten eine E-Ink-Vollaktualisierung an, um Nachbilder der vorherigen Ansicht zu entfernen.
+
 ## 0.2.13 · 2026-12-13
 
 - **BookOrbit** und **Komga** sind unter **Bibliothek → Bücher importieren** als OPDS-Kataloge verfügbar. BookOrbit lädt EPUB und PDF, Komga bietet Suche und Downloads für Comics.

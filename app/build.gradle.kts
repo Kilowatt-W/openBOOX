@@ -10,8 +10,8 @@ android {
         applicationId = "org.openboox.app"
         minSdk = 29
         targetSdk = 36
-        versionCode = 21
-        versionName = "0.2.13"
+        versionCode = 23
+        versionName = "0.2.14"
     }
 
     buildFeatures {

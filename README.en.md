@@ -4,11 +4,11 @@
 
 openBOOX is an Android launcher and local EPUB, PDF, CBZ, and CBR library for BOOX e-readers and tablets. It can return you to your last reading app after a reboot, organize local books into collections, and display BOOX reading statistics. The primary test device is the **BOOX Go Color 7 Gen II** with firmware **4.3.1**.
 
-**[Download APK v0.2.13](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.13/openBOOX-0.2.13.apk)** · [Release notes](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.13)
+**[Download APK v0.2.14](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.14/openBOOX-0.2.14.apk)** · [Release notes](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.14)
 
 ## Screenshots
 
-<img src="docs/screenshots/version-0.2.13.png" width="290" alt="openBOOX home screen showing version 0.2.13">
+<img src="docs/screenshots/version-0.2.14.png" width="290" alt="openBOOX home screen showing version 0.2.14">
 
 These screenshots show the Android app in a test environment with fictional books and sample reading activity.
 
@@ -20,7 +20,9 @@ These screenshots show the Android app in a test environment with fictional book
 | --- | --- |
 | <img src="docs/screenshots/collections.png" width="290" alt="openBOOX collections organized into folders and series"> | <img src="docs/screenshots/statistics.png" width="290" alt="openBOOX weekly reading statistics and daily chart"> |
 
-## Features in openBOOX 0.2.13
+## Features in openBOOX 0.2.14
+
+When switching between the main tabs, openBOOX requests a full E Ink refresh on supported BOOX devices.
 
 - **Resume reading.** Open a local book in NeoReader or return to a supported reader such as Kindle, KOReader, Onleihe 3, Libby, or CDisplayEx. If your Kindle installation offers its last-read-book widget, enable it in **Settings → Appearance and startup**. The reader app manages the reading position. [Android widget hosts](https://developer.android.com/develop/ui/views/appwidgets/host)
 - **Local library.** Search EPUB, PDF, CBZ, and CBR metadata and switch between list, cover, and compact views. Sort by last read, date added, file modification, title, author, series, or progress. Edit favorites, reading status, series, and personal reading lists.

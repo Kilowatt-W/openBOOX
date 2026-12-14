@@ -139,4 +139,12 @@ Die Diagnose-APK 0.1.2-dev wurde per USB-ADB auf dem BOOX Go Color 7 Gen II inst
 
 - Debug- und Release-Build, Android Lint und sieben automatisierte Importtests waren erfolgreich. Beide APKs tragen Versionscode 21 und die bisherige Signatur. Die Release-APK wurde als Update auf dem Go Color 7 Gen II mit BOOX-Firmware 4.3.1 installiert. Die Startseite zeigte 0.2.13 und das Importmenü bot Calibre, WLAN, BookOrbit und Komga an.
 
+## E-Ink-Aktualisierung beim Tabwechsel · 0.2.14-dev
+
+- openBOOX fordert nach dem Zeichnen eines neu gewählten Haupttabs einmal eine BOOX-Vollaktualisierung mit GC16 an. Laufende Aktualisierungen derselben Ansicht behalten die normale Bildschirmaktualisierung. [BOOX-Dokumentation zur E-Ink-Aktualisierung](https://github.com/onyx-intl/OnyxAndroidDemo/blob/master/doc/EPD-Screen-Update.md)
+- Auf dem Go Color 7 Gen II mit BOOX-Firmware 4.3.1 wurde das signierte Update mit Versionscode 22 installiert. In der Android-Ansicht fehlte die Weiterlesen-Karte außerhalb des Lesen-Tabs. Fünf echte Tabwechsel riefen jeweils die BOOX-Refresh-Schnittstelle auf. Ein erneuter Tipp auf den aktiven Tab löste keine Vollaktualisierung aus. Der Nutzer bestätigte am 14. Dezember 2026, dass beim Wechsel von Lesen zur Bibliothek das Nachbild auf dem Display verschwunden ist.
+- Debug-Build, Android Lint und sieben automatisierte Tests liefen erfolgreich durch.
+
+- Die stabile Version 0.2.14 wurde mit Versionscode 23 signiert und auf demselben BOOX installiert. Versionsanzeige und genau eine Vollaktualisierung beim Wechsel von Lesen zur Bibliothek wurden erneut geprüft. Debug- und Release-Build, Android Lint und sieben automatisierte Tests liefen erfolgreich durch.
+
 Die ursprünglichen Entwürfe sind unter [design/mockups](design/mockups/README.md) beschrieben.

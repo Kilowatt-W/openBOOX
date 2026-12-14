@@ -20,6 +20,7 @@ import android.widget.TextView
 import android.widget.Toast
 import org.openboox.app.boox.BooxAnnotations
 import org.openboox.app.boox.BooxReadingStatistics
+import org.openboox.app.boox.BooxScreenRefresh
 import org.openboox.app.boox.NeoReader
 import org.openboox.app.library.Book
 import org.openboox.app.library.BookIndex
@@ -70,6 +71,10 @@ class HomeActivity : Activity() {
     private var preparingExport = false
 
     private val startLookup = Runnable { openLatest() }
+    private val refreshTabDisplay = Runnable {
+        if (hasWindowFocus()) BooxScreenRefresh.full(window.decorView)
+    }
+    private val afterTabFrame = Runnable { body.postOnAnimation(refreshTabDisplay) }
     private var lookup: CancellationSignal? = null
     private var scan: CancellationSignal? = null
     private var indexedFolder: Uri? = null
@@ -161,6 +166,8 @@ class HomeActivity : Activity() {
     }
 
     override fun onPause() {
+        body.removeCallbacks(afterTabFrame)
+        body.removeCallbacks(refreshTabDisplay)
         clearResume()
         super.onPause()
     }
@@ -204,6 +211,7 @@ class HomeActivity : Activity() {
     }
 
     private fun show(target: Screen) {
+        val changedTab = screen != target
         screen = target
         for (page in Screen.entries) findViewById<Button>(page.button).isSelected = page == target
         libraryPane = null
@@ -241,6 +249,12 @@ class HomeActivity : Activity() {
             }.also { appsPane = it }.create()
         }
         body.addView(content, FrameLayout.LayoutParams(-1, -1))
+        if (changedTab) {
+            body.removeCallbacks(afterTabFrame)
+            body.removeCallbacks(refreshTabDisplay)
+            // Let the new tab draw before requesting a panel refresh.
+            body.postOnAnimation(afterTabFrame)
+        }
     }
 
     private fun renderSnapshot() {

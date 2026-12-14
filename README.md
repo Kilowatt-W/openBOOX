@@ -4,11 +4,11 @@ Deutsch · [English](README.en.md)
 
 openBOOX ist eine lokale Android-App für BOOX-E-Reader. Sie soll das Weiterlesen nach dem Einschalten vereinfachen und Bücher unter anderem nach letzter Lektüre und letzter Änderung sortieren. Die installierten Lese-Apps verwalten die Leseposition. Das erste Zielgerät ist das **BOOX Go Color 7 Gen II**.
 
-**[APK v0.2.13 herunterladen](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.13/openBOOX-0.2.13.apk)** · [Versionshinweise](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.13)
+**[APK v0.2.14 herunterladen](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.14/openBOOX-0.2.14.apk)** · [Versionshinweise](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.14)
 
 ## Screenshots
 
-<img src="docs/screenshots/version-0.2.13.png" width="290" alt="openBOOX-Startseite mit der Versionsanzeige 0.2.13">
+<img src="docs/screenshots/version-0.2.14.png" width="290" alt="openBOOX-Startseite mit der Versionsanzeige 0.2.14">
 
 Die Screenshots zeigen die Android-App in einer Testumgebung mit fiktiven Büchern und Beispieldaten zur Lektüre.
 
@@ -20,7 +20,9 @@ Die Screenshots zeigen die Android-App in einer Testumgebung mit fiktiven Büche
 | --- | --- |
 | <img src="docs/screenshots/collections.png" width="290" alt="openBOOX-Sammlungen mit automatischen Ordnern und Serien"> | <img src="docs/screenshots/statistics.png" width="290" alt="openBOOX-Wochenstatistik mit Lesezeit und Leseseiten"> |
 
-## Funktionen in openBOOX 0.2.13
+## Funktionen in openBOOX 0.2.14
+
+Beim Wechsel zwischen den Haupttabs fordert openBOOX auf unterstützten BOOX-Geräten eine E-Ink-Vollaktualisierung an.
 
 - **Lesen** zeigt das aktuelle Buch, seinen Lesefortschritt und die zuletzt geöffneten Bücher. Wenn **Letzte Lese-App verwenden** aktiv ist, hat die zuletzt erkannte unterstützte Lese-App Vorrang unter **Weiterlesen** und wird mit ihrem App-Icon dargestellt. Unterstützt werden unter anderem Kindle, KOReader, Onleihe 3, Libby und CDisplayEx. Wenn deine Kindle-App das Widget für das zuletzt gelesene Buch anbietet, kannst du es unter **Einstellungen → Darstellung und Start → Kindle-Cover anzeigen** mit der Android-Freigabe einbinden. Das Widget zeigt die Daten direkt aus Kindle. [Android-Widget-Freigabe](https://developer.android.com/develop/ui/views/appwidgets/host)
 - **Bibliothek** durchsucht Titel, Autoren, Serien und weitere Metadaten. Sie sortiert nach letzter Lektüre, Hinzufügung, Dateiänderung, Titel, Autor, Serie oder Fortschritt und bietet Listen-, Cover- und Kompaktansicht.
