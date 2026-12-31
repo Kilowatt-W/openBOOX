@@ -59,9 +59,11 @@ internal fun Context.stateName(state: ReadingState): String = getString(when (st
     ReadingState.FINISHED -> R.string.filter_finished
 })
 
-internal fun Context.bookProgress(book: Book): String = book.progress?.let {
-    getString(R.string.book_progress, (100 * it).roundToInt())
-} ?: stateName(book.state)
+internal fun Context.bookProgress(progress: Float): String =
+    getString(R.string.book_progress, (100 * progress).roundToInt())
+
+internal fun Context.bookProgress(book: Book): String =
+    book.progress?.let(::bookProgress) ?: stateName(book.state)
 
 internal fun ImageView.showCover(book: Book) {
     val name = book.info.cover

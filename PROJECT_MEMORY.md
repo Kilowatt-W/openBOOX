@@ -198,3 +198,13 @@ Die ursprünglichen Entwürfe sind unter [design/mockups](design/mockups/README.
 
 - Die Release-APK mit Versionscode 33 wurde mit demselben Zertifikat wie 0.2.18 signiert und auf dem Go Color 7 Gen II mit BOOX-Firmware 4.3.1 installiert. Debug- und Release-Build, Android Lint und 14 Tests liefen durch.
 - Die Startseite zeigte 0.2.19 und die KOReader-Karte zeigte Titel und Cover des Beispiel-EPUBs. Die Schaltfläche öffnete KOReader. Der Screenshot mit Beispieldaten steht in beiden READMEs. Das vorherige Buch wurde wiederhergestellt.
+
+## KOReader-Lesefortschritt · 0.2.20-dev
+
+- Der mit dem bisherigen Zertifikat signierte Debug-Build mit Versionscode 34 ist auf dem Go Color 7 Gen II unter BOOX-Firmware 4.3.1 installiert. Debug-Build, Android Lint und 17 Tests liefen erfolgreich durch.
+- Auf dem BOOX las openBOOX den Fortschritt aus der von KOReader neben dem Test-EPUB abgelegten Metadatendatei. Nach vier vorwärtsgeblätterten Seiten stieg die Anzeige von 8 auf 38 Prozent. Nach zwei Seiten zurück zeigte die Karte 23 Prozent. Alle drei Anzeigen stimmten mit dem gerundeten gespeicherten KOReader-Wert überein. Das zuvor geöffnete Buch wurde wiederhergestellt und seine Prozentanzeige war sichtbar.
+
+## Stabile 0.2.20
+
+- Der Release mit Versionscode 35 ist auf dem Go Color 7 Gen II unter BOOX-Firmware 4.3.1 installiert und mit demselben Zertifikat wie 0.2.19 signiert. Debug- und Release-Build, Android Lint und 17 Tests waren erfolgreich.
+- Im finalen Layout füllte das Cover die linke Spalte. Die Überschrift, Titel, Autor, Prozentanzeige und Schaltfläche waren rechts zentriert. Der gleich zugeschnittene Beispiel-Screenshot war 519 statt 840 Pixel hoch. Beim Umblättern im Beispiel-EPUB stieg die Anzeige von 46 auf 54 Prozent. Beide READMEs enthalten den Screenshot mit Beispieldaten, und das vorherige Buch wurde wiederhergestellt.

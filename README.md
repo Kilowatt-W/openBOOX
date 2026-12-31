@@ -4,7 +4,7 @@ Deutsch · [English](README.en.md)
 
 openBOOX ist eine lokale Android-App für BOOX-E-Reader. Sie soll das Weiterlesen nach dem Einschalten vereinfachen und Bücher unter anderem nach letzter Lektüre und letzter Änderung sortieren. Die installierten Lese-Apps verwalten die Leseposition. Das erste Zielgerät ist das **BOOX Go Color 7 Gen II**.
 
-**[APK v0.2.19 herunterladen](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.19/openBOOX-0.2.19.apk)** · [Versionshinweise](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.19)
+**[APK v0.2.20 herunterladen](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.20/openBOOX-0.2.20.apk)** · [Versionshinweise](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.20)
 
 ## Screenshots
 
@@ -18,7 +18,7 @@ Die Screenshots zeigen die Android-App in einer Testumgebung mit fiktiven Büche
 | --- | --- |
 | <img src="docs/screenshots/collections.png" width="290" alt="openBOOX-Sammlungen mit automatischen Ordnern und Serien"> | <img src="docs/screenshots/statistics.png" width="290" alt="openBOOX-Wochenstatistik mit Lesezeit und Leseseiten"> |
 
-## Funktionen in openBOOX 0.2.19
+## Funktionen in openBOOX 0.2.20
 
 Beim Wechsel zwischen den Haupttabs fordert openBOOX auf unterstützten BOOX-Geräten eine E-Ink-Vollaktualisierung an.
 
@@ -104,6 +104,10 @@ Für NeoReader bleibt die BOOX-Buchauswahl aktiv. Kindle und KOReader erhalten i
 Ab **0.2.19** kann **Weiterlesen** Titel und Cover des aktuellen KOReader-Buchs anzeigen. Unter **Einstellungen → KOReader-Titel und Cover verbinden** wählst du die lokale Datei `settings.reader.lua` im Ordner `koreader`. Aktiviere **Letzte Lese-App verwenden** und wähle KOReader als Lese-App aus. Mit Android-Nutzungszugriff erkennt openBOOX auch KOReader-Aufrufe außerhalb von openBOOX. Das Buch muss im freigegebenen Bücherordner liegen. Beim Zurückkehren aus KOReader aktualisiert openBOOX die Karte. Wenn das Buch nicht in der Bibliothek gefunden wird, erscheint die KOReader-App-Karte.
 
 <img src="docs/screenshots/koreader-resume-0.2.19.png" width="520" alt="Weiterlesen in KOReader mit Beispieltitel und Cover">
+
+Ab **0.2.20** zeigt die Karte auch den gespeicherten KOReader-Fortschritt in Prozent. Dafür muss KOReader die Buch-Metadaten neben der Buchdatei speichern. Beim Zurückkehren zur Startseite liest openBOOX den aktuellen Wert aus dem freigegebenen Bücherordner.
+
+<img src="docs/screenshots/koreader-progress-0.2.20.png" width="520" alt="KOReader-Buchkarte mit 54 Prozent Lesefortschritt">
 
 Für einheitliche Schriftart, Größe und Stärke richte ein EPUB wie gewünscht ein. Im oberen Lesemenü unter **Dokumenteinstellungen** wählst du **Dokumenteinstellungen als Standard speichern**. Neue Bücher übernehmen die Vorgaben. Bei bereits geöffneten Büchern wählst du im selben Menü **Dokumenteinstellungen auf Standard zurücksetzen**. [KOReader-Handbuch zur Formatierung](https://koreader.rocks/koreader-user-guide.pdf#page=38)
 

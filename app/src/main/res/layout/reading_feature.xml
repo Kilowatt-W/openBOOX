@@ -1,49 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/reading_feature"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:gravity="center_horizontal"
-    android:orientation="vertical">
+    android:baselineAligned="false"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/resume_cover_height"
+    android:orientation="horizontal">
 
     <ImageView
         android:id="@+id/reading_cover"
-        android:layout_width="112dp"
-        android:layout_height="150dp"
-        android:layout_marginBottom="10dp"
+        android:layout_width="@dimen/resume_cover_width"
+        android:layout_height="match_parent"
+        android:layout_marginEnd="16dp"
         android:contentDescription="@string/book_details"
         android:scaleType="fitCenter" />
 
-    <TextView
-        android:id="@+id/reading_book_title"
-        android:layout_width="match_parent"
+    <LinearLayout
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:gravity="center"
-        android:maxLines="2"
-        android:textSize="21sp"
-        android:textStyle="bold" />
+        android:layout_weight="1"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/reading_book_author"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
-        android:ellipsize="end"
-        android:gravity="center"
-        android:maxLines="2"
-        android:textSize="15sp" />
+        <TextView
+            android:id="@+id/reading_book_heading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:accessibilityHeading="true"
+            android:gravity="center"
+            android:text="@string/reading_title"
+            android:textSize="24sp"
+            android:textStyle="bold" />
 
-    <TextView
-        android:id="@+id/reading_book_progress"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:gravity="center"
-        android:textSize="15sp" />
+        <TextView
+            android:id="@+id/reading_book_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="2"
+            android:textSize="21sp"
+            android:textStyle="bold" />
 
-    <Button
-        android:id="@+id/reading_open"
-        style="@style/BooxResumeAction"
-        android:layout_marginTop="12dp"
-        android:text="@string/resume_open_now" />
+        <TextView
+            android:id="@+id/reading_book_author"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="2"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/reading_book_progress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:textSize="15sp" />
+
+        <Button
+            android:id="@+id/reading_open"
+            style="@style/BooxResumeAction"
+            android:layout_marginTop="10dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="@string/resume_open_now" />
+    </LinearLayout>
 </LinearLayout>

@@ -30,6 +30,7 @@ internal class ReadingPane(
         allowLocalBook: Boolean,
         startBookList: StartBookList,
         koReaderBook: Book? = null,
+        koReaderProgress: Float? = null,
     ): View {
         val recent = books.filter { it.lastRead > 0 }.sortedByDescending(Book::lastRead)
         val local = recent.firstOrNull()?.takeIf { allowLocalBook && readerPackage == null }
@@ -43,12 +44,14 @@ internal class ReadingPane(
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(context.dp(16), context.dp(13), context.dp(16), context.dp(14))
             setBackgroundResource(R.drawable.resume_card_background)
-            addView(context.label(context.getString(R.string.reading_title), 26f).apply {
-                setTypeface(typeface, Typeface.BOLD)
-                gravity = Gravity.CENTER
-                isAccessibilityHeading = true
-                setPadding(0, 0, 0, context.dp(12))
-            })
+            if (koReader == null && local == null) {
+                addView(context.label(context.getString(R.string.reading_title), 26f).apply {
+                    setTypeface(typeface, Typeface.BOLD)
+                    gravity = Gravity.CENTER
+                    isAccessibilityHeading = true
+                    setPadding(0, 0, 0, context.dp(12))
+                })
+            }
         }
         val cardParams = LinearLayout.LayoutParams(-1, -2).apply {
             marginStart = context.dp(3)
@@ -56,7 +59,7 @@ internal class ReadingPane(
         }
         body.addView(card, cardParams)
         when {
-            readerPackage != null && koReader != null -> showBookCard(card, koReader, readerPackage)
+            readerPackage != null && koReader != null -> showBookCard(card, koReader, readerPackage, koReaderProgress)
             readerPackage != null -> showExternalReader(card, readerPackage)
             local != null -> showBookCard(card, local)
             else -> showEmptyCard(card, hasFolder, allowLocalBook)
@@ -85,7 +88,12 @@ internal class ReadingPane(
         return ScrollView(context).apply { addView(body) }
     }
 
-    private fun showBookCard(card: LinearLayout, book: Book, readerPackage: String? = null) {
+    private fun showBookCard(
+        card: LinearLayout,
+        book: Book,
+        readerPackage: String? = null,
+        readerProgress: Float? = null,
+    ) {
         val feature = LayoutInflater.from(context).inflate(R.layout.reading_feature, card, false)
         feature.findViewById<ImageView>(R.id.reading_cover).apply {
             showCover(book)
@@ -97,7 +105,11 @@ internal class ReadingPane(
             visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
         }
         feature.findViewById<TextView>(R.id.reading_book_progress).apply {
-            if (readerPackage == null) text = context.bookProgress(book) else visibility = View.GONE
+            when {
+                readerPackage == null -> text = context.bookProgress(book)
+                readerProgress != null -> text = context.bookProgress(readerProgress)
+                else -> visibility = View.GONE
+            }
         }
         feature.findViewById<Button>(R.id.reading_open).apply {
             if (readerPackage == null) {

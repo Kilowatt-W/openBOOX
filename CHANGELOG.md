@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.2.20
+
+- Die kompaktere Weiterlesen-Karte zeigt ein größeres Cover links. Überschrift, Titel, Lesefortschritt und Schaltfläche sind rechts zentriert.
+
+- Die KOReader-Karte unter **Weiterlesen** zeigt den gespeicherten Lesefortschritt in Prozent und aktualisiert ihn bei der Rückkehr zur Startseite.
+
 ## 0.2.19
 
 - **Weiterlesen** zeigt Titel und Cover des aktuellen KOReader-Buchs aus der Bibliothek. Die Verknüpfung erfolgt über eine Lesefreigabe für die KOReader-Einstellungsdatei.

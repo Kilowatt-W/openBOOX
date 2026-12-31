@@ -87,7 +87,7 @@ class HomeActivity : Activity() {
     private var screen = Screen.READING
     private var collectionMode = CollectionMode.FOLDERS
     private var visibleReader: String? = null
-    private var koReaderDocument: Uri? = null
+    private var koReaderCurrent: KoReaderBook.Current? = null
     private var resumeReaders = emptySet<String>()
     private var readerRefresh = 0
     private var search = ""
@@ -241,7 +241,7 @@ class HomeActivity : Activity() {
                 this, ::details, ::openBook, { show(Screen.LIBRARY) }, ::openReaderApp,
                 kindleWidget,
             ).create(snapshot.books, settings.folder != null, visibleReader, canResumeLocalBook(), display.startBookList,
-                snapshot.books.firstOrNull { it.file.uri == koReaderDocument })
+                snapshot.books.firstOrNull { it.file.uri == koReaderCurrent?.document }, koReaderCurrent?.progress)
             Screen.LIBRARY -> LibraryPane(this, preferences, search, { search = it }, { refresh() }, ::chooseImport, ::details)
                 .also { pane ->
                     libraryPane = pane
@@ -690,21 +690,21 @@ class HomeActivity : Activity() {
         if (eligible.isEmpty()) return
         readerWorker.execute {
             val reader = readerHistory.latest(eligible)
-            val document = if (ReadingApps.isKoReader(reader)) {
-                settings.folder?.let(koReaderBook::currentDocument)
+            val current = if (ReadingApps.isKoReader(reader)) {
+                settings.folder?.let(koReaderBook::currentBook)
             } else null
             runOnUiThread {
-                if (!isDestroyed && request == readerRefresh) updateVisibleReader(reader, document)
+                if (!isDestroyed && request == readerRefresh) updateVisibleReader(reader, current)
             }
         }
     }
 
-    private fun updateVisibleReader(packageName: String?, document: Uri? = null) {
+    private fun updateVisibleReader(packageName: String?, book: KoReaderBook.Current? = null) {
         val external = packageName?.takeIf { it in resumeReaders && it != NeoReader.PACKAGE_NAME }
-        val current = document.takeIf { ReadingApps.isKoReader(external) }
-        if (visibleReader == external && koReaderDocument == current) return
+        val current = book.takeIf { ReadingApps.isKoReader(external) }
+        if (visibleReader == external && koReaderCurrent == current) return
         visibleReader = external
-        koReaderDocument = current
+        koReaderCurrent = current
         if (screen == Screen.READING) show(Screen.READING)
     }
 
@@ -712,7 +712,7 @@ class HomeActivity : Activity() {
         if (packageName !in resumeReaders) return
         readerHistory.remember(packageName)
         readerRefresh++
-        updateVisibleReader(packageName, koReaderDocument.takeIf { visibleReader == packageName })
+        updateVisibleReader(packageName, koReaderCurrent.takeIf { visibleReader == packageName })
     }
 
     private fun openReaderApp(packageName: String) {

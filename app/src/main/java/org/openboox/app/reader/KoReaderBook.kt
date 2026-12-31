@@ -8,6 +8,8 @@ import org.openboox.app.resume.BookFolder
 import java.io.IOException
 
 internal class KoReaderBook(private val context: Context) {
+    data class Current(val document: Uri, val progress: Float?)
+
     private val preferences = context.getSharedPreferences("koreader", Context.MODE_PRIVATE)
     private val resolver = context.contentResolver
 
@@ -59,36 +61,42 @@ internal class KoReaderBook(private val context: Context) {
         }
     }
 
-    fun currentDocument(bookFolder: Uri): Uri? {
+    fun currentBook(bookFolder: Uri): Current? {
         val settings = saved ?: return null
-        return try {
-            val text = resolver.openInputStream(settings)?.bufferedReader()?.use { reader ->
-                val chars = CharArray(MAX_SETTINGS_CHARS + 1)
-                var length = 0
-                while (length < chars.size) {
-                    val count = reader.read(chars, length, chars.size - length)
-                    if (count < 0) break
-                    length += count
-                }
-                if (length > MAX_SETTINGS_CHARS) return null
-                String(chars, 0, length)
-            } ?: return null
-            val path = lastKoReaderPath(text) ?: return null
-            BookFolder.documentForPath(context, bookFolder, path)
-        } catch (_: IOException) {
-            null
-        } catch (_: SecurityException) {
-            null
-        } catch (_: IllegalArgumentException) {
-            null
+        val path = readMetadata(settings, ::lastKoReaderPath) ?: return null
+        val document = BookFolder.documentForPath(context, bookFolder, path) ?: return null
+        val progress = koReaderSidecarPath(path)
+            ?.let { BookFolder.documentForPath(context, bookFolder, it) }
+            ?.let { readMetadata(it, ::koReaderProgress) }
+        return Current(document, progress)
+    }
+
+    private fun <T> readMetadata(uri: Uri, parse: (String) -> T?): T? = try {
+        resolver.openInputStream(uri)?.bufferedReader()?.use { reader ->
+            val chars = CharArray(MAX_METADATA_CHARS)
+            var length = 0
+            while (length < chars.size) {
+                val count = reader.read(chars, length, chars.size - length)
+                if (count < 0) break
+                length += count
+            }
+            val text = String(chars, 0, length)
+            // Discard a partial final line from a large file.
+            parse(if (length == chars.size) text.substringBeforeLast('\n', "") else text)
         }
+    } catch (_: IOException) {
+        null
+    } catch (_: SecurityException) {
+        null
+    } catch (_: IllegalArgumentException) {
+        null
     }
 
     private companion object {
         const val AUTHORITY = "com.android.externalstorage.documents"
         const val SETTINGS_FILE = "settings.reader.lua"
         const val SETTINGS_URI = "settings_uri"
-        const val MAX_SETTINGS_CHARS = 512 * 1024
+        const val MAX_METADATA_CHARS = 512 * 1024
     }
 }
 
@@ -103,4 +111,22 @@ internal fun lastKoReaderPath(settings: String): String? {
     val value = lastFile.matchEntire(line)?.groupValues?.get(1) ?: return null
     val path = escapedPathCharacter.replace(value) { it.groupValues[1] }
     return path.takeIf { it.startsWith('/') && it.none(Char::isISOControl) }
+}
+
+internal fun koReaderSidecarPath(path: String): String? {
+    val directory = path.substringBeforeLast('/')
+    val filename = path.substringAfterLast('/')
+    val extension = filename.substringAfterLast('.', "")
+    val base = filename.substringBeforeLast('.')
+    if (extension.isEmpty() || base.isEmpty()) return null
+    return "$directory/$base.sdr/metadata.$extension.lua"
+}
+
+private val percentFinished = Regex(""" {4}\["percent_finished"\][ \t]*=[ \t]*([^, \t]+)[ \t]*,?[ \t]*""")
+
+internal fun koReaderProgress(metadata: String): Float? {
+    val line = metadata.lineSequence().firstOrNull { it.startsWith("    [\"percent_finished\"]") } ?: return null
+    if (line.length > 128) return null
+    val value = percentFinished.matchEntire(line)?.groupValues?.get(1)?.toFloatOrNull() ?: return null
+    return value.takeIf { it in 0f..1f }
 }

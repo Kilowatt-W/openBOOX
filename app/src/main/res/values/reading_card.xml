@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="resume_cover_width">124dp</dimen>
+    <dimen name="resume_cover_height">166dp</dimen>
+</resources>
