@@ -37,13 +37,14 @@
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <Button
+        <ImageButton
             android:id="@+id/open_setup"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/nav_settings"
-            android:textAllCaps="false" />
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/nav_settings"
+            android:scaleType="center"
+            android:src="@drawable/ic_settings" />
     </LinearLayout>
 
     <LinearLayout
@@ -93,26 +94,31 @@
         <Button
             android:id="@+id/nav_reading"
             style="@style/BooxNav"
+            android:drawableTop="@drawable/ic_tab_reading"
             android:text="@string/nav_reading" />
 
         <Button
             android:id="@+id/nav_library"
             style="@style/BooxNav"
+            android:drawableTop="@drawable/ic_tab_library"
             android:text="@string/nav_library" />
 
         <Button
             android:id="@+id/nav_collections"
             style="@style/BooxNav"
+            android:drawableTop="@drawable/ic_tab_collections"
             android:text="@string/nav_collections" />
 
         <Button
             android:id="@+id/nav_statistics"
             style="@style/BooxNav"
+            android:drawableTop="@drawable/ic_tab_statistics"
             android:text="@string/nav_statistics" />
 
         <Button
             android:id="@+id/nav_apps"
             style="@style/BooxNav"
+            android:drawableTop="@drawable/ic_tab_apps"
             android:text="@string/nav_apps" />
     </LinearLayout>
 </LinearLayout>

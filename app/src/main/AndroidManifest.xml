@@ -15,6 +15,9 @@
         <package android:name="com.onyx.kreader" />
         <package android:name="com.onyx" />
         <package android:name="com.amazon.kindle" />
+        <package android:name="com.android.vending" />
+        <package android:name="org.fdroid.fdroid" />
+        <package android:name="com.aurora.store" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="content" android:mimeType="application/epub+zip" />

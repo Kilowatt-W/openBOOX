@@ -162,4 +162,28 @@ Die Diagnose-APK 0.1.2-dev wurde per USB-ADB auf dem BOOX Go Color 7 Gen II inst
 
 - Die stabile Version 0.2.16 mit Versionscode 27 wurde mit der bisherigen Signatur auf dem BOOX als Update installiert. Debug- und Release-Build, Android Lint und zehn automatisierte Tests liefen erfolgreich durch. Die Startseite zeigte 0.2.16. Der Auswahldialog ließ sich öffnen, und das Abbrechen einer Änderung behielt die bisherige Auswahl bei.
 
+## Startseite und Navigation · 0.2.17
+
+- Die stabile Version 0.2.17 mit Versionscode 28 wurde auf dem Go Color 7 Gen II mit BOOX-Firmware 4.3.1 installiert. Debug- und Release-Build, Android Lint und zwölf automatisierte Tests liefen erfolgreich durch.
+- Auf dem BOOX wurden das zentrierte Cover, der Titel und die Schaltfläche anhand eines Beispielcomics geprüft. Das Einstellungszahnrad und Icons mit Beschriftung erschienen in der Navigation. Unter **Bücher auf der Startseite** ersetzten neu hinzugefügte Bücher den Leseverlauf. Die aktuelle Comic-Karte blieb dabei sichtbar. Die ursprüngliche Listeneinstellung wurde nach der Prüfung wiederhergestellt.
+
+## App-Schriften und Literata · 0.2.18-dev
+
+- Auf dem Go Color 7 Gen II mit BOOX-Firmware 4.3.1 wurde das signierte Update mit Versionscode 29 installiert. Debug-Build, Android Lint und zwölf automatisierte Tests liefen erfolgreich durch. Der Bildvergleich für die Systemschrift, Atkinson Hyperlegible Next und Source Sans 3 zeigte unterschiedliche Schriftformen im openBOOX-Kopfbereich.
+- Die Atkinson-Auswahl verwendet unveränderte statische Schnitte aus dem offiziellen Projekt. Auf dem BOOX stieg die Zahl dunkler Pixel im gleichen Versionsschriftzug von Regular über Medium zu Bold. Medium wurde nach dem Test ausgewählt. [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next)
+- NeoReader erkannte den statischen Literata-Regular-Schnitt aus dem BOOX-Schriftordner. Der Text eines synthetischen EPUBs wurde damit gerendert. Die vorherige Darstellung wurde wiederhergestellt und Literata anschließend unter **Nur für dieses Buch** im Test-EPUB gewählt. [BOOX-Schriftimport](https://shop.boox.com/blogs/news/fight-dyslexia)
+- Die Kindle-App 8.161.0.100 zeigte im Aa-Menü **Atkinson Hyperlegible** als einen Eintrag. Im geprüften Menü gab es für diese Schrift keine Auswahl von Medium oder Bold. [Amazon-Hilfe zum Aa-Menü](https://digprjsurvey.amazon.com/csad/help/node/TABlJ4ot69emTO8jJG)
+
 Die ursprünglichen Entwürfe sind unter [design/mockups](design/mockups/README.md) beschrieben.
+
+## Lesestil und Tabwechsel in 0.2.18-dev
+
+- Auf dem Go Color 7 Gen II mit BOOX-Firmware 4.3.1 ist der signierte Build mit Versionscode 30 installiert. Beim Wechsel Lesen → Bibliothek → Lesen → Bibliothek wurde je Wechsel eine E-Ink-Vollaktualisierung protokolliert. Die Weiterlesen-Karte war in der Bibliothek aus der Android-Oberfläche entfernt. Der Nutzer bestätigte anschließend, dass das Nachbild auf dem Display verschwunden ist.
+- NeoReader 4.3.1 gruppiert die regulären Atkinson-Dateien unter einem Namen. Zusätzlich liegt der Medium-Schnitt (Gewicht 500, identische Glyphen und Metriken) mit eigenen Namen als Fonts/AtkinsonNextMedium-NeoReader.ttf auf dem Testgerät. Die Textkörperschrift im gemeinsamen Lesethema **Thema KW** ist **Atkinson Next Medium**. Ein frisch geöffnetes zweites Test-EPUB übernahm diese Wahl automatisch.
+- Build, Lint und 12 lokale Tests liefen durch.
+
+## Stabile 0.2.18
+
+- Die Release-APK mit Versionscode 31 wurde mit demselben Zertifikat wie 0.2.16 signiert und auf dem Go Color 7 Gen II mit BOOX-Firmware 4.3.1 installiert. Debug- und Release-Build, Android Lint und zwölf Tests liefen durch.
+- Das Store-Menü zeigte Google Play und F-Droid, die sich beide öffnen ließen. Der Eintrag für das testweise deaktivierte F-Droid führte in die Android-App-Info und zum BOOX-Launcher. Die Android-App-Info bot für diese App keine Aktivierung an. Über die F-Droid-Kachel im BOOX-Launcher konnte die App aktiviert und geöffnet werden. Der ursprüngliche Aktivierungszustand wurde wiederhergestellt.
+- In KOReader (F-Droid) stand **Starte mit** auf **Dateimanager**. Nach der Wahl von **Letzte Datei** zeigte **Weiterlesen** beim Warm- und Kaltstart denselben Lesebereich im Beispiel-EPUB. Das obere Lesemenü enthielt die Befehle zum Speichern und Zurücksetzen der Dokumentstandards.

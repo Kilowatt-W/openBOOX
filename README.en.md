@@ -4,23 +4,21 @@
 
 openBOOX is an Android launcher and local EPUB, PDF, CBZ, and CBR library for BOOX e-readers and tablets. It can return you to your last reading app after a reboot, organize local books into collections, and display BOOX reading statistics. The primary test device is the **BOOX Go Color 7 Gen II** with firmware **4.3.1**.
 
-**[Download APK v0.2.16](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.16/openBOOX-0.2.16.apk)** · [Release notes](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.16)
+**[Download APK v0.2.18](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.18/openBOOX-0.2.18.apk)** · [Release notes](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.18)
 
 ## Screenshots
-
-<img src="docs/screenshots/version-0.2.16.png" width="290" alt="openBOOX home screen showing version 0.2.16">
 
 These screenshots show the Android app in a test environment with fictional books and sample reading activity.
 
 | Reading | Library |
 | --- | --- |
-| <img src="docs/screenshots/reading.png" width="290" alt="openBOOX reading screen with a book cover and resume action"> | <img src="docs/screenshots/library.png" width="290" alt="openBOOX library with book covers, search, and filters"> |
+| <img src="docs/screenshots/reading-0.2.17.png" width="290" alt="openBOOX reading screen with a book cover and resume action"> | <img src="docs/screenshots/library.png" width="290" alt="openBOOX library with book covers, search, and filters"> |
 
 | Collections | Statistics |
 | --- | --- |
 | <img src="docs/screenshots/collections.png" width="290" alt="openBOOX collections organized into folders and series"> | <img src="docs/screenshots/statistics.png" width="290" alt="openBOOX weekly reading statistics and daily chart"> |
 
-## Features in openBOOX 0.2.16
+## Features in openBOOX 0.2.18
 
 When switching between the main tabs, openBOOX requests a full E Ink refresh on supported BOOX devices.
 
@@ -33,6 +31,16 @@ When switching between the main tabs, openBOOX requests a full E Ink refresh on 
 
 ## Getting started
 
+Starting with 0.2.18, choose Atkinson Hyperlegible Next in Regular, Medium, or Bold, Source Sans 3, or the system typeface in **Einstellungen → Darstellung und Start → App-Schrift**. This changes the openBOOX interface. For NeoReader, copy the TTF files into the BOOX `Fonts` folder and choose them in an EPUB under **Style → Body font → Import**. NeoReader 4.3.1 lists Atkinson Hyperlegible Next as a single font family. [BOOX font import](https://shop.boox.com/blogs/news/fight-dyslexia) Both bundled fonts use the SIL Open Font License. [Atkinson license](app/src/main/res/raw/atkinson_hyperlegible_next_ofl.txt) · [Source Sans license](app/src/main/res/raw/source_sans_3_ofl.txt)
+
+<img src="docs/screenshots/app-font-weights.png" width="520" alt="Atkinson Hyperlegible Next in Regular, Medium, and Bold in openBOOX settings">
+
+Starting with 0.2.17, a centered, framed card highlights the current book, comic, or last reading app. Open settings using the gear icon. Under **Darstellung und Start → Bücher auf der Startseite**, choose between recently read and newly added books.
+
+**Apps** provides shortcuts to Android settings or the BOOX launcher for disabled apps. If Android settings offers an **Enable** button, return to openBOOX after enabling the app to launch it. On BOOX, you can start a frozen app by tapping its tile in the BOOX launcher. The store icon lists the installed Google Play, F-Droid, and Aurora Store apps.
+
+<img src="docs/screenshots/app-stores-0.2.18.png" width="240" alt="Store menu with F-Droid and Play Store">
+
 Enable **Letzte Lese-App verwenden** and tap **Lese-Apps auswählen** to choose installed apps for **Weiterlesen**. openBOOX skips deselected and disabled apps. Deselecting NeoReader also removes the fallback to the last local book. With an empty selection, automatic resume launches no app.
 
 <img src="docs/screenshots/reader-selection.png" width="520" alt="Example reader selection showing Kindle and KOReader">
@@ -43,6 +51,10 @@ Enable **Letzte Lese-App verwenden** and tap **Lese-Apps auswählen** to choose 
 4. To return to the last supported reader, enable **Letzte Lese-App verwenden**. Grant Android usage access if openBOOX should also recognize readers opened elsewhere. You can cancel the startup countdown.
 
 For NeoReader, openBOOX uses the last available local book reported by BOOX. Kindle and KOReader open through their usual Android entry points. Access to NeoReader statistics, annotations, and the original file path in KOReader can depend on the BOOX firmware and the reader's permissions. See the [German guide](README.md) for BOOX setup and sync details.
+
+**KOReader.** **Weiterlesen** returns to the running session. To reopen the last book after a restart, use **Menu → File Browser → Start with → Last file** in KOReader. KOReader manages the most recent book and its position. [KOReader user guide](https://koreader.rocks/koreader-user-guide.pdf#page=8)
+
+To reuse typography across books, set up an EPUB and choose **Save document settings as default** in **Document settings** in the top reading menu. Newly opened books inherit these defaults. In books you have opened before, choose **Reset document settings to default** in the same menu. [KOReader formatting guide](https://koreader.rocks/koreader-user-guide.pdf#page=38)
 
 **Onleihe 3 and Libby.** Open the installed library app from **Apps** in openBOOX or grant Android usage access. With **Letzte Lese-App verwenden** enabled, the most recently detected reader appears under **Weiterlesen**. When openBOOX is the Android Home app, it first tries Libby’s shortcut to the most recently opened title. If the shortcut is unavailable, openBOOX launches Libby normally. Onleihe 3 opens through its normal Android entry point, which can bring an open reading view to the foreground. You can set **Meine Medien** as the startup screen in Onleihe 3. Returning directly to a loan and resuming offline are separate checks on BOOX. [Libby shortcut](https://github.com/hissinger/readblio/issues/13) · [Onleihe navigation](https://hilfe.onleihe.de/onleihe-3-hauptmenue-navigation/c-3655)
 

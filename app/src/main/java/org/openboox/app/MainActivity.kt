@@ -46,6 +46,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(display.style)
+        display.font.overlay?.let { theme.applyStyle(it, true) }
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         applySystemInsets(findViewById(R.id.screen))
@@ -98,10 +99,23 @@ class MainActivity : Activity() {
                 recreate()
             }
         })
+        fields.addView(label(getString(R.string.app_font_label)))
+        fields.addView(options(AppFont.entries.map { getString(it.label) }, display.font.ordinal) { selected ->
+            val font = AppFont.entries[selected]
+            if (font != display.font) {
+                display.font = font
+                recreate()
+            }
+        })
         fields.addView(label(getString(R.string.start_tab)))
         val tabs = listOf(getString(R.string.nav_reading), getString(R.string.nav_library))
         fields.addView(options(tabs, if (display.libraryOnStart) 1 else 0) { selected ->
             display.libraryOnStart = selected == 1
+        })
+        fields.addView(label(getString(R.string.reading_list_setting)))
+        fields.addView(options(StartBookList.entries.map { getString(it.label) },
+            display.startBookList.ordinal) { selected ->
+            display.startBookList = StartBookList.entries[selected]
         })
         fields.addView(label(getString(R.string.start_delay)))
         val delays = DisplaySettings.DELAYS

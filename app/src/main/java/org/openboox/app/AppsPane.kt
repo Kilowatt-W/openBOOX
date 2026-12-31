@@ -1,6 +1,7 @@
 package org.openboox.app
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
@@ -14,7 +15,9 @@ import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.BaseAdapter
 import android.widget.GridView
+import android.widget.ImageButton
 import android.widget.ImageView
+import android.widget.PopupMenu
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -23,6 +26,31 @@ import java.text.Collator
 internal class AppsPane(private val activity: Activity, private val onAppOpened: (String) -> Unit) {
     private val packages = activity.packageManager
     private val adapter = AppAdapter()
+    private var stores = emptyList<App>()
+    private var pendingActivation: String? = null
+    private val storeButton = ImageButton(activity).apply {
+        setImageResource(R.drawable.ic_app_stores)
+        contentDescription = activity.getString(R.string.app_stores)
+        tooltipText = contentDescription
+        val background = android.util.TypedValue()
+        activity.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, background, true)
+        setBackgroundResource(background.resourceId)
+        setOnClickListener {
+            val available = stores
+            PopupMenu(activity, this).apply {
+                available.forEachIndexed { index, app ->
+                    val title = if (app.enabled) app.label else
+                        activity.getString(R.string.app_store_disabled, app.label)
+                    menu.add(0, index, index, title)
+                }
+                setOnMenuItemClickListener { item ->
+                    open(available[item.itemId])
+                    true
+                }
+                show()
+            }
+        }
+    }
     private val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
 
     fun create(): View {
@@ -36,21 +64,19 @@ internal class AppsPane(private val activity: Activity, private val onAppOpened:
             stretchMode = GridView.STRETCH_COLUMN_WIDTH
             adapter = this@AppsPane.adapter
             onItemClickListener = AdapterView.OnItemClickListener { _, _, index, _ ->
-                val app = this@AppsPane.adapter.getItem(index)
-                val intent = if (app.enabled) {
-                    Intent.makeMainActivity(app.component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                } else {
-                    val packageUri = Uri.fromParts("package", app.component.packageName, null)
-                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri)
-                }
-                if (start(intent) && app.enabled) onAppOpened(app.component.packageName)
+                open(this@AppsPane.adapter.getItem(index))
             }
         }
         return LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            if (packages.resolveActivity(nativeHome(), 0) != null) {
-                addView(activity.action(activity.getString(R.string.boxy_library)) { start(nativeHome()) })
-            }
+            addView(LinearLayout(activity).apply {
+                gravity = android.view.Gravity.END or android.view.Gravity.CENTER_VERTICAL
+                if (packages.resolveActivity(nativeHome(), 0) != null) {
+                    val library = activity.action(activity.getString(R.string.boxy_library)) { start(nativeHome()) }
+                    addView(library, LinearLayout.LayoutParams(0, -2, 1f))
+                }
+                addView(storeButton, LinearLayout.LayoutParams(activity.dp(48), activity.dp(48)))
+            }, LinearLayout.LayoutParams(-1, -2))
             val empty = activity.label(activity.getString(R.string.apps_empty)).apply {
                 setPadding(0, activity.dp(16), 0, 0)
             }
@@ -76,9 +102,44 @@ internal class AppsPane(private val activity: Activity, private val onAppOpened:
             .map { App(it, false) }
             .toList()
         val order = Collator.getInstance().apply { strength = Collator.PRIMARY }
-        adapter.replace((active + inactive)
+        val apps = (active + inactive)
             .distinctBy { it.component.packageName }
-            .sortedWith { a, b -> order.compare(a.label, b.label) })
+            .sortedWith { a, b -> order.compare(a.label, b.label) }
+        adapter.replace(apps)
+        stores = apps.filter { it.component.packageName in storePackages }
+        storeButton.visibility = if (stores.isEmpty()) View.GONE else View.VISIBLE
+
+        val pending = pendingActivation
+        pendingActivation = null
+        active.firstOrNull { it.component.packageName == pending }?.let(::launch)
+    }
+
+    private fun open(app: App) {
+        if (app.enabled) {
+            launch(app)
+            return
+        }
+        val builder = AlertDialog.Builder(activity)
+            .setTitle(app.label)
+            .setMessage(R.string.app_enable_message)
+            .setPositiveButton(R.string.app_enable) { _, _ ->
+                pendingActivation = app.component.packageName
+                val uri = Uri.fromParts("package", app.component.packageName, null)
+                if (!start(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, uri))) {
+                    pendingActivation = null
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+        if (packages.resolveActivity(nativeHome(), 0) != null) {
+            builder.setNeutralButton(R.string.app_enable_boox) { _, _ -> start(nativeHome()) }
+        }
+        builder.show()
+    }
+
+    private fun launch(app: App) {
+        val intent = Intent.makeMainActivity(app.component)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+        if (start(intent)) onAppOpened(app.component.packageName)
     }
 
     private fun isExternalLauncher(resolve: ResolveInfo): Boolean =
@@ -133,6 +194,10 @@ internal class AppsPane(private val activity: Activity, private val onAppOpened:
             .toString().ifBlank { component.packageName }
 
         fun icon() = if (enabled) resolve.loadIcon(packages) else resolve.activityInfo.applicationInfo.loadIcon(packages)
+    }
+
+    private companion object {
+        val storePackages = setOf("com.android.vending", "org.fdroid.fdroid", "com.aurora.store")
     }
 
     private inner class AppAdapter : BaseAdapter() {

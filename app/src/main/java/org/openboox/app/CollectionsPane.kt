@@ -60,7 +60,7 @@ internal class CollectionsPane(
                 }
             }.apply {
                 isSelected = category == mode
-                if (isSelected) typeface = Typeface.DEFAULT_BOLD
+                if (isSelected) setTypeface(typeface, Typeface.BOLD)
                 minWidth = 0
                 minimumWidth = 0
                 setPadding(context.dp(4), 0, context.dp(4), 0)
@@ -162,7 +162,7 @@ internal class CollectionsPane(
         root.removeAllViews()
         root.addView(context.action(context.getString(R.string.collection_back)) { showGroups() })
         root.addView(context.label(group.name, 24f).apply {
-            typeface = Typeface.DEFAULT_BOLD
+            setTypeface(typeface, Typeface.BOLD)
             isAccessibilityHeading = true
         })
         if (group.books.isEmpty()) {

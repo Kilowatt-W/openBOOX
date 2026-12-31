@@ -4,30 +4,30 @@ Deutsch · [English](README.en.md)
 
 openBOOX ist eine lokale Android-App für BOOX-E-Reader. Sie soll das Weiterlesen nach dem Einschalten vereinfachen und Bücher unter anderem nach letzter Lektüre und letzter Änderung sortieren. Die installierten Lese-Apps verwalten die Leseposition. Das erste Zielgerät ist das **BOOX Go Color 7 Gen II**.
 
-**[APK v0.2.16 herunterladen](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.16/openBOOX-0.2.16.apk)** · [Versionshinweise](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.16)
+**[APK v0.2.18 herunterladen](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.18/openBOOX-0.2.18.apk)** · [Versionshinweise](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.18)
 
 ## Screenshots
-
-<img src="docs/screenshots/version-0.2.16.png" width="290" alt="openBOOX-Startseite mit der Versionsanzeige 0.2.16">
 
 Die Screenshots zeigen die Android-App in einer Testumgebung mit fiktiven Büchern und Beispieldaten zur Lektüre.
 
 | Lesen | Bibliothek |
 | --- | --- |
-| <img src="docs/screenshots/reading.png" width="290" alt="openBOOX-Startseite mit Buchcover und Weiterlesen"> | <img src="docs/screenshots/library.png" width="290" alt="openBOOX-Bibliothek mit Covern, Suche und Filtern"> |
+| <img src="docs/screenshots/reading-0.2.17.png" width="290" alt="openBOOX-Startseite mit Buchcover und Weiterlesen"> | <img src="docs/screenshots/library.png" width="290" alt="openBOOX-Bibliothek mit Covern, Suche und Filtern"> |
 
 | Sammlungen | Statistik |
 | --- | --- |
 | <img src="docs/screenshots/collections.png" width="290" alt="openBOOX-Sammlungen mit automatischen Ordnern und Serien"> | <img src="docs/screenshots/statistics.png" width="290" alt="openBOOX-Wochenstatistik mit Lesezeit und Leseseiten"> |
 
-## Funktionen in openBOOX 0.2.16
+## Funktionen in openBOOX 0.2.18
 
 Beim Wechsel zwischen den Haupttabs fordert openBOOX auf unterstützten BOOX-Geräten eine E-Ink-Vollaktualisierung an.
 
 - **Lesen** zeigt das aktuelle Buch, seinen Lesefortschritt und die zuletzt geöffneten Bücher. Wenn **Letzte Lese-App verwenden** aktiv ist, hat die zuletzt erkannte unterstützte Lese-App Vorrang unter **Weiterlesen** und wird mit ihrem App-Icon dargestellt. Unterstützt werden unter anderem Kindle, KOReader, Onleihe 3, Libby und CDisplayEx. Wenn deine Kindle-App das Widget für das zuletzt gelesene Buch anbietet, kannst du es unter **Einstellungen → Darstellung und Start → Kindle-Cover anzeigen** mit der Android-Freigabe einbinden. Das Widget zeigt die Daten direkt aus Kindle. [Android-Widget-Freigabe](https://developer.android.com/develop/ui/views/appwidgets/host)
 - **Bibliothek** durchsucht Titel, Autoren, Serien und weitere Metadaten. Sie sortiert nach letzter Lektüre, Hinzufügung, Dateiänderung, Titel, Autor, Serie oder Fortschritt und bietet Listen-, Cover- und Kompaktansicht.
 - **Buchdetails** zeigen Fortschritt und Serie. Hier lassen sich Favoriten, Lesestatus und die Zuordnung zu Leselisten ändern. **Öffnen mit …** bietet kompatible installierte Reader für EPUB, PDF, CBZ und CBR an.
-- **Sammlungen** bündeln Autoren, Serien und persönliche Leselisten. **Apps** zeigt die installierten Apps mit Original-Icons im Raster. Deaktivierte Apps öffnen ihre Android-App-Info.
+- **Sammlungen** bündeln Autoren, Serien und persönliche Leselisten. **Apps** zeigt die installierten Apps mit Original-Icons im Raster. Bei deaktivierten Apps öffnet die Kachel die Android-App-Einstellungen oder den BOOX-Launcher. Falls Android **Aktivieren** anbietet, öffnet sich die App bei der Rückkehr zu openBOOX. Auf BOOX lässt sich eine eingefrorene App über ihre Kachel im BOOX-Launcher starten. Das Store-Symbol zeigt die installierten Stores Google Play, F-Droid und Aurora Store.
+
+<img src="docs/screenshots/app-stores-0.2.18.png" width="240" alt="Store-Menü mit F-Droid und Play Store">
 - **Einstellungen** enthält Startansicht, Verzögerung, vier E-Ink-Designs und die BOOX-Diagnose.
 
 Der lokale SQLite-Index liest EPUBs, PDFs, CBZ und CBR aus dem freigegebenen Ordner und seinen Unterordnern. openBOOX aktualisiert den Index beim Öffnen der App sowie über **Einlesen** und speichert Cover im lokalen Cache.
@@ -76,6 +76,12 @@ openBOOX importiert auch CBR aus BookOrbit und anderen kompatiblen OPDS-Kataloge
 
 ## Automatisch weiterlesen
 
+Ab 0.2.18 kannst du unter **Einstellungen → Darstellung und Start → App-Schrift** Atkinson Hyperlegible Next in Regular, Medium oder Bold, Source Sans 3 oder die Systemschrift wählen. Die App-Schrift gilt für openBOOX. Für NeoReader kopierst du die gewünschten TTF-Dateien in den BOOX-Ordner `Fonts` und wählst sie im EPUB unter **Stil → Schriftart für den Textkörper → Importieren**. NeoReader 4.3.1 zeigt Atkinson Hyperlegible Next als eine Schriftfamilie an. [BOOX-Schriftimport](https://shop.boox.com/blogs/news/fight-dyslexia) Die beiden mitgelieferten Schriften stehen unter der SIL Open Font License. [Atkinson-Lizenz](app/src/main/res/raw/atkinson_hyperlegible_next_ofl.txt) · [Source-Sans-Lizenz](app/src/main/res/raw/source_sans_3_ofl.txt)
+
+<img src="docs/screenshots/app-font-weights.png" width="520" alt="Atkinson Hyperlegible Next in Regular, Medium und Bold in den openBOOX-Einstellungen">
+
+Ab 0.2.17 hebt eine zentrierte, gerahmte Karte das aktuelle Buch, Comic oder die letzte Lese-App hervor. Das Zahnrad öffnet die Einstellungen. Unter **Darstellung und Start → Bücher auf der Startseite** wählst du zwischen zuletzt gelesenen und neu hinzugefügten Büchern.
+
 Mit **Letzte Lese-App verwenden → Lese-Apps auswählen** kannst du jede installierte App mit Android-Starteintrag für **Weiterlesen** auswählen. openBOOX überspringt abgewählte und deaktivierte Apps. Ist NeoReader abgewählt, entfällt auch der automatische Rückgriff auf das zuletzt gelesene lokale Buch. Ohne Auswahl startet **Weiterlesen** keine App.
 
 <img src="docs/screenshots/reader-selection.png" width="520" alt="Beispiel für die Lese-App-Auswahl mit Kindle und KOReader">
@@ -92,6 +98,10 @@ openBOOX sortiert die BOOX-Metadaten nach `lastAccess` und öffnet das jüngste 
 Aktiviere zusätzlich **Letzte Lese-App verwenden**, um nach dem Neustart Kindle, NeoReader oder KOReader zu öffnen. openBOOX merkt sich erfolgreiche Aufrufe dieser Apps aus dem Apps-Raster oder den Buchdetails. Über **Nutzungszugriff öffnen** kannst du erlauben, dass es auch außerhalb von openBOOX geöffnete Lese-Apps erkennt. Dafür fragt openBOOX lokal Androids Vordergrundereignisse ab und speichert nur das zuletzt geöffnete unterstützte App-Paket und den Startzeitpunkt.
 
 Für NeoReader bleibt die BOOX-Buchauswahl aktiv. Kindle und KOReader erhalten ihren normalen App-Start und verwalten Buch und Leseposition selbst.
+
+**KOReader.** **Weiterlesen** kehrt zur laufenden Sitzung zurück. Für den Start nach einem Neustart stelle in KOReaders Dateibrowser **Menü → Dateibrowser → Starte mit → Letzte Datei** ein. KOReader verwaltet das zuletzt geöffnete Buch und seine Leseposition. [KOReader-Handbuch](https://koreader.rocks/koreader-user-guide.pdf#page=8)
+
+Für einheitliche Schriftart, Größe und Stärke richte ein EPUB wie gewünscht ein. Im oberen Lesemenü unter **Dokumenteinstellungen** wählst du **Dokumenteinstellungen als Standard speichern**. Neue Bücher übernehmen die Vorgaben. Bei bereits geöffneten Büchern wählst du im selben Menü **Dokumenteinstellungen auf Standard zurücksetzen**. [KOReader-Handbuch zur Formatierung](https://koreader.rocks/koreader-user-guide.pdf#page=38)
 
 **Onleihe 3 und Libby.** Öffne die installierte Bibliotheks-App zunächst über **Apps** in openBOOX oder aktiviere den Nutzungszugriff für Android. Ist **Letzte Lese-App verwenden** an, erscheint die zuletzt erkannte Lese-App unter **Weiterlesen**. Ist openBOOX die Android-Start-App, versucht es in Libby zuerst die Android-Verknüpfung zum zuletzt geöffneten Titel. Falls die Verknüpfung fehlt, öffnet openBOOX Libby über den regulären App-Start. Onleihe 3 wird über ihren regulären App-Start geöffnet. Android kann dabei eine noch offene Leseansicht wieder anzeigen. In Onleihe 3 lässt sich **Meine Medien** als Startseite wählen. Der direkte Sprung zur Ausleihe und das Verhalten offline werden auf dem BOOX gesondert geprüft. [Libby-Verknüpfung](https://github.com/hissinger/readblio/issues/13) · [Onleihe-Navigation](https://hilfe.onleihe.de/onleihe-3-hauptmenue-navigation/c-3655)
 

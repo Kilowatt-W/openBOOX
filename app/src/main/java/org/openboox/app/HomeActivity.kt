@@ -77,7 +77,7 @@ class HomeActivity : Activity() {
     private val refreshTabDisplay = Runnable {
         if (hasWindowFocus()) BooxScreenRefresh.full(window.decorView)
     }
-    private val afterTabFrame = Runnable { body.postOnAnimation(refreshTabDisplay) }
+    private var tabRefreshRequest = 0
     private var lookup: CancellationSignal? = null
     private var scan: CancellationSignal? = null
     private var indexedFolder: Uri? = null
@@ -94,6 +94,7 @@ class HomeActivity : Activity() {
     private var statisticsQuery: CancellationSignal? = null
     private var statisticsSelection = StatisticsSelection(StatisticsPeriod.WEEK, LocalDate.now())
     private var themeId = 0
+    private var appliedFont = AppFont.SYSTEM
 
     private lateinit var body: FrameLayout
     private lateinit var status: TextView
@@ -101,7 +102,9 @@ class HomeActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         themeId = display.theme
+        appliedFont = display.font
         setTheme(display.style)
+        appliedFont.overlay?.let { theme.applyStyle(it, true) }
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_home)
         applySystemInsets(findViewById(R.id.home_screen))
@@ -111,7 +114,7 @@ class HomeActivity : Activity() {
         findViewById<TextView>(R.id.home_version).text = BuildConfig.VERSION_NAME
 
         cancel.setOnClickListener { cancelResume() }
-        findViewById<Button>(R.id.open_setup).setOnClickListener { openSettings() }
+        findViewById<View>(R.id.open_setup).setOnClickListener { openSettings() }
         for (page in Screen.entries) {
             findViewById<Button>(page.button).setOnClickListener { show(page) }
         }
@@ -148,7 +151,7 @@ class HomeActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        if (display.theme != themeId) {
+        if (display.theme != themeId || display.font != appliedFont) {
             recreate()
             return
         }
@@ -176,7 +179,7 @@ class HomeActivity : Activity() {
     }
 
     override fun onPause() {
-        body.removeCallbacks(afterTabFrame)
+        tabRefreshRequest++
         body.removeCallbacks(refreshTabDisplay)
         clearResume()
         super.onPause()
@@ -234,7 +237,7 @@ class HomeActivity : Activity() {
             Screen.READING -> ReadingPane(
                 this, ::details, ::openBook, { show(Screen.LIBRARY) }, ::openReaderApp,
                 kindleWidget,
-            ).create(snapshot.books, settings.folder != null, visibleReader, canResumeLocalBook())
+            ).create(snapshot.books, settings.folder != null, visibleReader, canResumeLocalBook(), display.startBookList)
             Screen.LIBRARY -> LibraryPane(this, preferences, search, { search = it }, { refresh() }, ::chooseImport, ::details)
                 .also { pane ->
                     libraryPane = pane
@@ -259,11 +262,23 @@ class HomeActivity : Activity() {
             }.also { appsPane = it }.create()
         }
         body.addView(content, FrameLayout.LayoutParams(-1, -1))
-        if (changedTab) {
-            body.removeCallbacks(afterTabFrame)
-            body.removeCallbacks(refreshTabDisplay)
-            // Let the new tab draw before requesting a panel refresh.
-            body.postOnAnimation(afterTabFrame)
+        if (changedTab) refreshAfterTabFrame()
+    }
+
+    private fun refreshAfterTabFrame() {
+        val request = ++tabRefreshRequest
+        body.removeCallbacks(refreshTabDisplay)
+        val frameReady = Runnable {
+            if (request == tabRefreshRequest) {
+                // Give the submitted frame time to reach the BOOX display compositor.
+                body.postDelayed(refreshTabDisplay, EINK_TAB_SETTLE_MS)
+            }
+        }
+        if (body.isHardwareAccelerated) {
+            body.viewTreeObserver.registerFrameCommitCallback(frameReady)
+            body.invalidate()
+        } else {
+            body.postOnAnimation(frameReady)
         }
     }
 
@@ -799,6 +814,7 @@ class HomeActivity : Activity() {
     }
 
     private companion object {
+        const val EINK_TAB_SETTLE_MS = 120L
         const val PICK_IMPORT_FOLDER = 20
         const val PICK_ANNOTATION_EXPORT = 21
         const val STATE_EXPORT = "pendingAnnotationExport"

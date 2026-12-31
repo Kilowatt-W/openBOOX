@@ -106,8 +106,18 @@ internal object ReadingApps {
         if (packageName == LIBBY_PACKAGE && openLibbyCurrentTitle(activity)) {
             return R.string.reader_external_requested
         }
-        val intent = activity.packageManager.getLaunchIntentForPackage(packageName)
-            ?: return R.string.resume_reader_unavailable
+        val packages = activity.packageManager
+        val intent = if (isKoReader(packageName)) {
+            // Use the ordinary launcher task so a running reading session stays in place.
+            // After a cold start, KOReader applies its own "Start with" preference.
+            val main = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(packageName)
+            packages.resolveActivity(main, 0)?.activityInfo?.let {
+                Intent.makeMainActivity(ComponentName(it.packageName, it.name))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+            }
+        } else {
+            packages.getLaunchIntentForPackage(packageName)
+        } ?: return R.string.resume_reader_unavailable
         return try {
             activity.startActivity(intent)
             R.string.reader_external_requested
@@ -163,12 +173,12 @@ internal object ReadingApps {
     private fun isCDisplayEx(packageName: String): Boolean =
         packageName == CDISPLAYEX_PACKAGE || packageName == CDISPLAYEX_LITE_PACKAGE
 
+    private fun isKoReader(packageName: String): Boolean =
+        packageName == "org.koreader.launcher" || packageName == "org.koreader.launcher.fdroid"
+
     fun launch(activity: Activity, document: Uri, reader: Reader): Int = try {
         val packageName = reader.component.packageName
-        val file = when (packageName) {
-            "org.koreader.launcher", "org.koreader.launcher.fdroid" -> BookFolder.localFile(activity, document)
-            else -> null
-        }
+        val file = if (isKoReader(packageName)) BookFolder.localFile(activity, document) else null
         if (file == null) {
             val intent = viewIntent(document, reader.mime).setComponent(reader.component)
             if (isCDisplayEx(packageName)) {
@@ -193,12 +203,14 @@ internal object ReadingApps {
                     .putString("$packageName.mime", reader.mime)
                     .apply()
             } else {
+                if (isKoReader(packageName)) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 activity.startActivity(intent)
             }
         } else {
             // KOReader on BOOX can reopen a shared-storage path, but its resolved SAF path points at an internal mount.
             val intent = Intent(Intent.ACTION_VIEW).setDataAndType(Uri.fromFile(file), reader.mime)
                 .setComponent(reader.component)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             val policy = StrictMode.getVmPolicy()
             try {
                 StrictMode.setVmPolicy(StrictMode.VmPolicy.Builder().build())

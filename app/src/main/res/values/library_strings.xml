@@ -9,6 +9,9 @@
     <string name="reading_title">Weiterlesen</string>
     <string name="reading_recent">Zuletzt gelesen</string>
     <string name="reading_recent_local">Zuletzt gelesene lokale Bücher</string>
+    <string name="reading_list_setting">Bücher auf der Startseite</string>
+    <string name="reading_list_recent">Zuletzt gelesene Bücher</string>
+    <string name="reading_list_newest">Neu hinzugefügte Bücher</string>
     <string name="reading_app_kindle">Kindle</string>
     <string name="reading_app_onleihe">Onleihe 3</string>
     <string name="reading_app_libby">Libby</string>
@@ -147,6 +150,11 @@
     <string name="save">Speichern</string>
     <string name="delete">Löschen</string>
     <string name="boxy_library">BOOX-Bibliothek</string>
+    <string name="app_stores">App-Stores</string>
+    <string name="app_store_disabled">%1$s (deaktiviert)</string>
+    <string name="app_enable">Zu den App-Einstellungen</string>
+    <string name="app_enable_boox">Zum BOOX-Launcher</string>
+    <string name="app_enable_message">Tippe in den Android-App-Einstellungen auf „Aktivieren“. Wenn du zu openBOOX zurückkehrst, startet die App. Falls BOOX die App eingefroren hat, kannst du sie auch im BOOX-Launcher antippen.</string>
     <string name="app_launch_failed">Die App konnte nicht geöffnet werden.</string>
     <string name="app_disabled">Deaktiviert</string>
     <string name="apps_empty">Keine Apps verfügbar.</string>
@@ -155,6 +163,12 @@
         <item quantity="other">Das zuletzt gelesene Buch öffnet in %1$d Sekunden.</item>
     </plurals>
     <string name="appearance_settings">Darstellung und Start</string>
+    <string name="app_font_label">App-Schrift</string>
+    <string name="app_font_system">Systemschrift</string>
+    <string name="app_font_atkinson" translatable="false">Atkinson Hyperlegible Next</string>
+    <string name="app_font_atkinson_medium" translatable="false">Atkinson Hyperlegible Next (Medium)</string>
+    <string name="app_font_atkinson_bold" translatable="false">Atkinson Hyperlegible Next (Bold)</string>
+    <string name="app_font_source_sans" translatable="false">Source Sans 3</string>
     <string name="theme_label">Design</string>
     <string name="theme_sage">Pastel Sage</string>
     <string name="theme_paper">Paper</string>

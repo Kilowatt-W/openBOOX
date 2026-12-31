@@ -174,7 +174,7 @@ internal class StatisticsPane(
             minimumHeight = context.dp(32)
             addView(context.label(context.getString(label), 15f), LinearLayout.LayoutParams(0, -2, 1f))
             addView(context.label(value, 16f).apply {
-                typeface = Typeface.DEFAULT_BOLD
+                setTypeface(typeface, Typeface.BOLD)
                 gravity = android.view.Gravity.END
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, -2))
         }
@@ -182,7 +182,7 @@ internal class StatisticsPane(
     private fun heading(text: Int): TextView =
         context.label(context.getString(text), 21f).apply {
             isAccessibilityHeading = true
-            typeface = Typeface.DEFAULT_BOLD
+            setTypeface(typeface, Typeface.BOLD)
             setPadding(0, context.dp(18), 0, context.dp(6))
         }
 

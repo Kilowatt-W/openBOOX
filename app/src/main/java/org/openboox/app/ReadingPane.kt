@@ -2,8 +2,10 @@ package org.openboox.app
 
 import android.content.Context
 import android.graphics.Typeface
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -21,49 +23,56 @@ internal class ReadingPane(
     private val reopenReader: (String) -> Unit,
     private val kindleWidget: KindleBookWidget? = null,
 ) {
-    fun create(books: List<Book>, hasFolder: Boolean, readerPackage: String?, allowLocalBook: Boolean): View {
+    fun create(
+        books: List<Book>,
+        hasFolder: Boolean,
+        readerPackage: String?,
+        allowLocalBook: Boolean,
+        startBookList: StartBookList,
+    ): View {
         val recent = books.filter { it.lastRead > 0 }.sortedByDescending(Book::lastRead)
-        val body = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        body.addView(context.label(context.getString(R.string.reading_title), 27f).apply {
-            typeface = Typeface.DEFAULT_BOLD
-            isAccessibilityHeading = true
-            setPadding(0, context.dp(8), 0, context.dp(12))
-        })
-        val current = recent.firstOrNull()?.takeIf { allowLocalBook }
-        if (readerPackage != null) {
-            showExternalReader(body, readerPackage, ReadingApps.displayName(context, readerPackage))
-        } else if (current == null) {
-            val message = when {
-                !allowLocalBook -> R.string.resume_no_selected_reader
-                hasFolder -> R.string.reading_empty
-                else -> R.string.resume_folder_required
-            }
-            body.addView(context.label(context.getString(message)))
-            body.addView(context.action(context.getString(R.string.nav_library), openLibrary))
-        } else {
-            val feature = LayoutInflater.from(context).inflate(R.layout.reading_feature, body, false)
-            feature.findViewById<android.widget.ImageView>(R.id.reading_cover).showCover(current)
-            feature.findViewById<android.widget.TextView>(R.id.reading_book_title).text = current.title
-            feature.findViewById<android.widget.TextView>(R.id.reading_book_author).apply {
-                text = current.info.author
-                visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
-            }
-            feature.findViewById<android.widget.TextView>(R.id.reading_book_progress).text = context.bookProgress(current)
-            feature.findViewById<android.widget.Button>(R.id.reading_open).setOnClickListener { read(current) }
-            feature.findViewById<android.widget.ImageView>(R.id.reading_cover).setOnClickListener { showBook(current) }
-            body.addView(feature)
+        val current = recent.firstOrNull()?.takeIf { allowLocalBook && readerPackage == null }
+        val body = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, context.dp(10), 0, context.dp(12))
         }
-        val featuredLocalBook = readerPackage == null && current != null
-        val history = if (featuredLocalBook) recent.drop(1) else recent
-        if (history.isNotEmpty()) {
-            val heading = if (featuredLocalBook) R.string.reading_recent else R.string.reading_recent_local
-            body.addView(context.label(context.getString(heading), 21f).apply {
-                typeface = Typeface.DEFAULT_BOLD
+        val card = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(context.dp(16), context.dp(13), context.dp(16), context.dp(14))
+            setBackgroundResource(R.drawable.resume_card_background)
+            addView(context.label(context.getString(R.string.reading_title), 26f).apply {
+                setTypeface(typeface, Typeface.BOLD)
+                gravity = Gravity.CENTER
                 isAccessibilityHeading = true
-                setPadding(0, context.dp(22), 0, context.dp(8))
+                setPadding(0, 0, 0, context.dp(12))
+            })
+        }
+        val cardParams = LinearLayout.LayoutParams(-1, -2).apply {
+            marginStart = context.dp(3)
+            marginEnd = context.dp(3)
+        }
+        body.addView(card, cardParams)
+        when {
+            readerPackage != null -> showExternalReader(card, readerPackage)
+            current != null -> showBookCard(card, current)
+            else -> showEmptyCard(card, hasFolder, allowLocalBook)
+        }
+
+        val shelf = startBookList.books(books, recent, current)
+        if (shelf.isNotEmpty()) {
+            val heading = when {
+                startBookList == StartBookList.NEWEST -> R.string.reading_list_newest
+                current != null -> R.string.reading_recent
+                else -> R.string.reading_recent_local
+            }
+            body.addView(context.label(context.getString(heading), 21f).apply {
+                setTypeface(typeface, Typeface.BOLD)
+                isAccessibilityHeading = true
+                setPadding(0, context.dp(20), 0, context.dp(5))
             })
             val adapter = BookAdapter(context, BookView.LIST)
-            adapter.replace(history.take(7))
+            adapter.replace(shelf)
             for (position in 0 until adapter.count) {
                 val row = adapter.getView(position, null, body)
                 row.setOnClickListener { showBook(adapter.getItem(position)) }
@@ -73,20 +82,46 @@ internal class ReadingPane(
         return ScrollView(context).apply { addView(body) }
     }
 
-    private fun showExternalReader(body: LinearLayout, packageName: String, readerName: String) {
-        val widget = kindleWidget.takeIf { packageName == ReadingApps.KINDLE_PACKAGE }
-        val cover = widget?.createView()
-        val action = context.getString(R.string.reading_open_app, readerName)
-        if (cover != null) {
-            body.addView(cover)
-            body.addView(context.action(action) { reopenReader(packageName) })
-        } else {
-            val card = LayoutInflater.from(context).inflate(R.layout.reading_reader_card, body, false)
-            card.findViewById<ImageView>(R.id.reading_reader_icon).setImageDrawable(ReadingApps.icon(context, packageName))
-            card.findViewById<TextView>(R.id.reading_reader_action).text = action
-            card.contentDescription = action
-            card.setOnClickListener { reopenReader(packageName) }
-            body.addView(card)
+    private fun showBookCard(card: LinearLayout, book: Book) {
+        val feature = LayoutInflater.from(context).inflate(R.layout.reading_feature, card, false)
+        feature.findViewById<ImageView>(R.id.reading_cover).apply {
+            showCover(book)
+            setOnClickListener { showBook(book) }
         }
+        feature.findViewById<TextView>(R.id.reading_book_title).text = book.title
+        feature.findViewById<TextView>(R.id.reading_book_author).apply {
+            text = book.info.author
+            visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
+        }
+        feature.findViewById<TextView>(R.id.reading_book_progress).text = context.bookProgress(book)
+        feature.findViewById<Button>(R.id.reading_open).setOnClickListener { read(book) }
+        card.addView(feature)
+    }
+
+    private fun showEmptyCard(card: LinearLayout, hasFolder: Boolean, allowLocalBook: Boolean) {
+        val message = when {
+            !allowLocalBook -> R.string.resume_no_selected_reader
+            hasFolder -> R.string.reading_empty
+            else -> R.string.resume_folder_required
+        }
+        card.addView(context.label(context.getString(message)).apply { gravity = Gravity.CENTER })
+        card.addView(context.action(context.getString(R.string.nav_library), openLibrary))
+    }
+
+    private fun showExternalReader(card: LinearLayout, packageName: String) {
+        val view = LayoutInflater.from(context).inflate(R.layout.reading_reader_card, card, false) as LinearLayout
+        val widget = kindleWidget.takeIf { packageName == ReadingApps.KINDLE_PACKAGE }?.createView()
+        val icon = view.findViewById<ImageView>(R.id.reading_reader_icon)
+        if (widget == null) {
+            icon.setImageDrawable(ReadingApps.icon(context, packageName))
+        } else {
+            icon.visibility = View.GONE
+            view.addView(widget, 0)
+        }
+        view.findViewById<Button>(R.id.reading_reader_action).apply {
+            text = context.getString(R.string.reading_open_app, ReadingApps.displayName(context, packageName))
+            setOnClickListener { reopenReader(packageName) }
+        }
+        card.addView(view)
     }
 }

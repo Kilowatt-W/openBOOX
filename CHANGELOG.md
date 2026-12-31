@@ -1,5 +1,19 @@
 # Änderungen
 
+## 0.2.18
+
+- **Weiterlesen** holt bei KOReader die laufende Sitzung zurück. Beim Kaltstart greift KOReaders Einstellung **Starte mit → Letzte Datei**.
+- Im Tab **Apps** zeigt das Store-Symbol die installierten App-Stores Google Play, F-Droid und Aurora Store.
+- Bei deaktivierten Apps bietet die Kachel die Android-App-Einstellungen und, auf BOOX, den BOOX-Launcher an. Eingefrorene Apps können über den BOOX-Launcher aktiviert und gestartet werden.
+- Die E-Ink-Vollaktualisierung beim Tabwechsel wartet auf den gezeichneten neuen Tab, um Nachbilder der Weiterlesen-Karte zu reduzieren.
+- Unter **Darstellung und Start → App-Schrift** stehen die Systemschrift, Atkinson Hyperlegible Next in Regular, Medium oder Bold sowie Source Sans 3 zur Auswahl. Die beiden Schriften sind lokal in openBOOX enthalten.
+
+## 0.2.17 · 2026-12-14
+
+- **Weiterlesen** hebt das aktuelle Buch, Comic oder die letzte Lese-App in einer zentrierten, gerahmten Karte hervor.
+- Unter **Darstellung und Start → Bücher auf der Startseite** lässt sich der Leserverlauf durch die zuletzt hinzugefügten Bücher ersetzen.
+- Die Haupttabs haben Icons mit Beschriftung. Die Einstellungen öffnen sich über das Zahnrad.
+
 ## 0.2.16 · 2026-12-14
 
 - Unter **Einstellungen → Lese-Apps auswählen** legst du fest, welche installierten Apps für **Weiterlesen** und den automatischen Lesestart infrage kommen.
