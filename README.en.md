@@ -4,7 +4,7 @@
 
 openBOOX is an Android launcher and local EPUB, PDF, CBZ, and CBR library for BOOX e-readers and tablets. It can return you to your last reading app after a reboot, organize local books into collections, and display BOOX reading statistics. The primary test device is the **BOOX Go Color 7 Gen II** with firmware **4.3.1**.
 
-**[Download APK v0.2.18](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.18/openBOOX-0.2.18.apk)** · [Release notes](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.18)
+**[Download APK v0.2.19](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.19/openBOOX-0.2.19.apk)** · [Release notes](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.19)
 
 ## Screenshots
 
@@ -18,7 +18,7 @@ These screenshots show the Android app in a test environment with fictional book
 | --- | --- |
 | <img src="docs/screenshots/collections.png" width="290" alt="openBOOX collections organized into folders and series"> | <img src="docs/screenshots/statistics.png" width="290" alt="openBOOX weekly reading statistics and daily chart"> |
 
-## Features in openBOOX 0.2.18
+## Features in openBOOX 0.2.19
 
 When switching between the main tabs, openBOOX requests a full E Ink refresh on supported BOOX devices.
 
@@ -53,6 +53,10 @@ Enable **Letzte Lese-App verwenden** and tap **Lese-Apps auswählen** to choose 
 For NeoReader, openBOOX uses the last available local book reported by BOOX. Kindle and KOReader open through their usual Android entry points. Access to NeoReader statistics, annotations, and the original file path in KOReader can depend on the BOOX firmware and the reader's permissions. See the [German guide](README.md) for BOOX setup and sync details.
 
 **KOReader.** **Weiterlesen** returns to the running session. To reopen the last book after a restart, use **Menu → File Browser → Start with → Last file** in KOReader. KOReader manages the most recent book and its position. [KOReader user guide](https://koreader.rocks/koreader-user-guide.pdf#page=8)
+
+Starting with **0.2.19**, **Weiterlesen** can display the title and cover of the current KOReader book. Open **Settings → KOReader-Titel und Cover verbinden** and select the local `settings.reader.lua` file in the `koreader` folder. Enable **Letzte Lese-App verwenden** and select KOReader. Android usage access lets openBOOX detect when KOReader was launched independently. The book must be in the shared library folder. openBOOX updates the card when you return from KOReader. If it cannot match the book to your library, it shows the KOReader app card.
+
+<img src="docs/screenshots/koreader-resume-0.2.19.png" width="520" alt="Resume in KOReader with a sample title and cover">
 
 To reuse typography across books, set up an EPUB and choose **Save document settings as default** in **Document settings** in the top reading menu. Newly opened books inherit these defaults. In books you have opened before, choose **Reset document settings to default** in the same menu. [KOReader formatting guide](https://koreader.rocks/koreader-user-guide.pdf#page=38)
 

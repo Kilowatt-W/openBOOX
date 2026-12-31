@@ -17,6 +17,7 @@ import android.widget.Toast
 import org.openboox.app.boox.BooxDiagnostics
 import org.openboox.app.boox.NeoReader
 import org.openboox.app.reader.KindleBookWidget
+import org.openboox.app.reader.KoReaderBook
 import org.openboox.app.reader.ReaderHistory
 import org.openboox.app.reader.ReadingApps
 import org.openboox.app.resume.BookFolder
@@ -31,6 +32,7 @@ class MainActivity : Activity() {
     private val resumeSettings by lazy { ResumeSettings(this) }
     private val readerHistory by lazy { ReaderHistory(applicationContext) }
     private val kindleWidget by lazy { KindleBookWidget(this) }
+    private val koReaderBook by lazy { KoReaderBook(this) }
     private val display by lazy { DisplaySettings(this) }
     private lateinit var autoResume: Switch
     private lateinit var useLastReader: Switch
@@ -82,6 +84,7 @@ class MainActivity : Activity() {
             }
         }
         usageAccess.setOnClickListener { openUsageAccess() }
+        findViewById<Button>(R.id.koreader_book_setting).setOnClickListener { configureKoReaderBook() }
         showDisplaySettings()
         updateKindleSetting()
 
@@ -143,6 +146,9 @@ class MainActivity : Activity() {
 
     private fun updateResumeSettings() {
         val folder = resumeSettings.folder
+        findViewById<Button>(R.id.koreader_book_setting).setText(
+            if (koReaderBook.isLinked) R.string.koreader_book_linked else R.string.koreader_book_setup,
+        )
         autoResume.isEnabled = folder != null || resumeSettings.useLastReader || resumeSettings.enabled
         autoResume.isChecked = resumeSettings.enabled
         useLastReader.isChecked = resumeSettings.useLastReader
@@ -185,6 +191,28 @@ class MainActivity : Activity() {
                 resumeSettings.selectedReaderPackages = selected
             }
             .show()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun configureKoReaderBook() {
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.koreader_book_setup)
+            .setMessage(R.string.koreader_book_explanation)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.koreader_book_choose) { _, _ ->
+                try {
+                    startActivityForResult(koReaderBook.picker(), PICK_KOREADER_SETTINGS)
+                } catch (_: ActivityNotFoundException) {
+                    Toast.makeText(this, R.string.picker_unavailable, Toast.LENGTH_LONG).show()
+                }
+            }
+        if (koReaderBook.isLinked) {
+            dialog.setNeutralButton(R.string.koreader_book_unlink) { _, _ ->
+                koReaderBook.unlink()
+                updateResumeSettings()
+            }
+        }
+        dialog.show()
     }
 
     @Suppress("DEPRECATION")
@@ -279,6 +307,14 @@ class MainActivity : Activity() {
             updateResumeSettings()
             return
         }
+        if (requestCode == PICK_KOREADER_SETTINGS) {
+            val document = data?.data
+            if (document == null || !koReaderBook.link(document)) {
+                Toast.makeText(this, R.string.koreader_book_invalid, Toast.LENGTH_LONG).show()
+            }
+            updateResumeSettings()
+            return
+        }
         if (requestCode != PICK_DOCUMENT) return
 
         val document = data?.data
@@ -328,6 +364,7 @@ class MainActivity : Activity() {
     private companion object {
         const val PICK_DOCUMENT = 1
         const val PICK_FOLDER = 2
+        const val PICK_KOREADER_SETTINGS = 3
         const val STATE_REPORT = "report"
         const val STATE_READER_STATUS = "readerStatus"
     }

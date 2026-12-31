@@ -173,7 +173,7 @@ internal object ReadingApps {
     private fun isCDisplayEx(packageName: String): Boolean =
         packageName == CDISPLAYEX_PACKAGE || packageName == CDISPLAYEX_LITE_PACKAGE
 
-    private fun isKoReader(packageName: String): Boolean =
+    fun isKoReader(packageName: String?): Boolean =
         packageName == "org.koreader.launcher" || packageName == "org.koreader.launcher.fdroid"
 
     fun launch(activity: Activity, document: Uri, reader: Reader): Int = try {

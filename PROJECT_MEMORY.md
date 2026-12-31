@@ -187,3 +187,14 @@ Die ursprünglichen Entwürfe sind unter [design/mockups](design/mockups/README.
 - Die Release-APK mit Versionscode 31 wurde mit demselben Zertifikat wie 0.2.16 signiert und auf dem Go Color 7 Gen II mit BOOX-Firmware 4.3.1 installiert. Debug- und Release-Build, Android Lint und zwölf Tests liefen durch.
 - Das Store-Menü zeigte Google Play und F-Droid, die sich beide öffnen ließen. Der Eintrag für das testweise deaktivierte F-Droid führte in die Android-App-Info und zum BOOX-Launcher. Die Android-App-Info bot für diese App keine Aktivierung an. Über die F-Droid-Kachel im BOOX-Launcher konnte die App aktiviert und geöffnet werden. Der ursprüngliche Aktivierungszustand wurde wiederhergestellt.
 - In KOReader (F-Droid) stand **Starte mit** auf **Dateimanager**. Nach der Wahl von **Letzte Datei** zeigte **Weiterlesen** beim Warm- und Kaltstart denselben Lesebereich im Beispiel-EPUB. Das obere Lesemenü enthielt die Befehle zum Speichern und Zurücksetzen der Dokumentstandards.
+
+## KOReader-Buchkarte · 0.2.19-dev
+
+- Auf dem Go Color 7 Gen II mit BOOX-Firmware 4.3.1 ist der signierte Build mit Versionscode 32 installiert. KOReaders Einstellungsdatei wurde per Android-Dateiauswahl dauerhaft zum Lesen freigegeben.
+- Zwei fiktive EPUBs mit unterschiedlichen Covern wurden direkt im KOReader-Dateibrowser abwechselnd geöffnet. Nach der Rückkehr zeigte **Weiterlesen** jeweils den passenden Titel und das passende Cover. Die Verknüpfung blieb nach dem Neustart von openBOOX erhalten. Ein Buch außerhalb der freigegebenen Bibliothek zeigte die KOReader-App-Karte. Das zuvor geöffnete Buch wurde wiederhergestellt.
+- Debug-Build, Android Lint und 14 Tests liefen erfolgreich durch. Zwei Tests prüfen das Auslesen des obersten Dateieintrags und die Ablehnung von relativen Pfaden und Lua-Ausdrücken.
+
+## Stabile 0.2.19
+
+- Die Release-APK mit Versionscode 33 wurde mit demselben Zertifikat wie 0.2.18 signiert und auf dem Go Color 7 Gen II mit BOOX-Firmware 4.3.1 installiert. Debug- und Release-Build, Android Lint und 14 Tests liefen durch.
+- Die Startseite zeigte 0.2.19 und die KOReader-Karte zeigte Titel und Cover des Beispiel-EPUBs. Die Schaltfläche öffnete KOReader. Der Screenshot mit Beispieldaten steht in beiden READMEs. Das vorherige Buch wurde wiederhergestellt.

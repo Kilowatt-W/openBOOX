@@ -33,6 +33,7 @@ import org.openboox.app.library.LibraryStore
 import org.openboox.app.library.ReadingList
 import org.openboox.app.library.SeriesCollections
 import org.openboox.app.reader.KindleBookWidget
+import org.openboox.app.reader.KoReaderBook
 import org.openboox.app.reader.ReaderHistory
 import org.openboox.app.reader.ReadingApps
 import org.openboox.app.resume.BookFolder
@@ -60,6 +61,7 @@ class HomeActivity : Activity() {
     private val settings by lazy { ResumeSettings(this) }
     private val readerHistory by lazy { ReaderHistory(applicationContext) }
     private val kindleWidget by lazy { KindleBookWidget(this) }
+    private val koReaderBook by lazy { KoReaderBook(applicationContext) }
     private val appStatistics by lazy { ReaderAppStatistics(applicationContext) }
     private val display by lazy { DisplaySettings(this) }
     private val preferences by lazy { LibraryPreferences(this) }
@@ -85,6 +87,7 @@ class HomeActivity : Activity() {
     private var screen = Screen.READING
     private var collectionMode = CollectionMode.FOLDERS
     private var visibleReader: String? = null
+    private var koReaderDocument: Uri? = null
     private var resumeReaders = emptySet<String>()
     private var readerRefresh = 0
     private var search = ""
@@ -237,7 +240,8 @@ class HomeActivity : Activity() {
             Screen.READING -> ReadingPane(
                 this, ::details, ::openBook, { show(Screen.LIBRARY) }, ::openReaderApp,
                 kindleWidget,
-            ).create(snapshot.books, settings.folder != null, visibleReader, canResumeLocalBook(), display.startBookList)
+            ).create(snapshot.books, settings.folder != null, visibleReader, canResumeLocalBook(), display.startBookList,
+                snapshot.books.firstOrNull { it.file.uri == koReaderDocument })
             Screen.LIBRARY -> LibraryPane(this, preferences, search, { search = it }, { refresh() }, ::chooseImport, ::details)
                 .also { pane ->
                     libraryPane = pane
@@ -686,16 +690,21 @@ class HomeActivity : Activity() {
         if (eligible.isEmpty()) return
         readerWorker.execute {
             val reader = readerHistory.latest(eligible)
+            val document = if (ReadingApps.isKoReader(reader)) {
+                settings.folder?.let(koReaderBook::currentDocument)
+            } else null
             runOnUiThread {
-                if (!isDestroyed && request == readerRefresh) updateVisibleReader(reader)
+                if (!isDestroyed && request == readerRefresh) updateVisibleReader(reader, document)
             }
         }
     }
 
-    private fun updateVisibleReader(packageName: String?) {
+    private fun updateVisibleReader(packageName: String?, document: Uri? = null) {
         val external = packageName?.takeIf { it in resumeReaders && it != NeoReader.PACKAGE_NAME }
-        if (visibleReader == external) return
+        val current = document.takeIf { ReadingApps.isKoReader(external) }
+        if (visibleReader == external && koReaderDocument == current) return
         visibleReader = external
+        koReaderDocument = current
         if (screen == Screen.READING) show(Screen.READING)
     }
 
@@ -703,7 +712,7 @@ class HomeActivity : Activity() {
         if (packageName !in resumeReaders) return
         readerHistory.remember(packageName)
         readerRefresh++
-        updateVisibleReader(packageName)
+        updateVisibleReader(packageName, koReaderDocument.takeIf { visibleReader == packageName })
     }
 
     private fun openReaderApp(packageName: String) {

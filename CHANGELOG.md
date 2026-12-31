@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.2.19
+
+- **Weiterlesen** zeigt Titel und Cover des aktuellen KOReader-Buchs aus der Bibliothek. Die Verknüpfung erfolgt über eine Lesefreigabe für die KOReader-Einstellungsdatei.
+
 ## 0.2.18
 
 - **Weiterlesen** holt bei KOReader die laufende Sitzung zurück. Beim Kaltstart greift KOReaders Einstellung **Starte mit → Letzte Datei**.

@@ -29,9 +29,11 @@ internal class ReadingPane(
         readerPackage: String?,
         allowLocalBook: Boolean,
         startBookList: StartBookList,
+        koReaderBook: Book? = null,
     ): View {
         val recent = books.filter { it.lastRead > 0 }.sortedByDescending(Book::lastRead)
-        val current = recent.firstOrNull()?.takeIf { allowLocalBook && readerPackage == null }
+        val local = recent.firstOrNull()?.takeIf { allowLocalBook && readerPackage == null }
+        val koReader = koReaderBook.takeIf { ReadingApps.isKoReader(readerPackage) }
         val body = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, context.dp(10), 0, context.dp(12))
@@ -54,16 +56,17 @@ internal class ReadingPane(
         }
         body.addView(card, cardParams)
         when {
+            readerPackage != null && koReader != null -> showBookCard(card, koReader, readerPackage)
             readerPackage != null -> showExternalReader(card, readerPackage)
-            current != null -> showBookCard(card, current)
+            local != null -> showBookCard(card, local)
             else -> showEmptyCard(card, hasFolder, allowLocalBook)
         }
 
-        val shelf = startBookList.books(books, recent, current)
+        val shelf = startBookList.books(books, recent, koReader ?: local)
         if (shelf.isNotEmpty()) {
             val heading = when {
                 startBookList == StartBookList.NEWEST -> R.string.reading_list_newest
-                current != null -> R.string.reading_recent
+                local != null -> R.string.reading_recent
                 else -> R.string.reading_recent_local
             }
             body.addView(context.label(context.getString(heading), 21f).apply {
@@ -82,7 +85,7 @@ internal class ReadingPane(
         return ScrollView(context).apply { addView(body) }
     }
 
-    private fun showBookCard(card: LinearLayout, book: Book) {
+    private fun showBookCard(card: LinearLayout, book: Book, readerPackage: String? = null) {
         val feature = LayoutInflater.from(context).inflate(R.layout.reading_feature, card, false)
         feature.findViewById<ImageView>(R.id.reading_cover).apply {
             showCover(book)
@@ -93,8 +96,17 @@ internal class ReadingPane(
             text = book.info.author
             visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
         }
-        feature.findViewById<TextView>(R.id.reading_book_progress).text = context.bookProgress(book)
-        feature.findViewById<Button>(R.id.reading_open).setOnClickListener { read(book) }
+        feature.findViewById<TextView>(R.id.reading_book_progress).apply {
+            if (readerPackage == null) text = context.bookProgress(book) else visibility = View.GONE
+        }
+        feature.findViewById<Button>(R.id.reading_open).apply {
+            if (readerPackage == null) {
+                setOnClickListener { read(book) }
+            } else {
+                text = context.getString(R.string.reading_open_app, ReadingApps.displayName(context, readerPackage))
+                setOnClickListener { reopenReader(readerPackage) }
+            }
+        }
         card.addView(feature)
     }
 

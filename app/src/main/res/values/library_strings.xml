@@ -16,6 +16,12 @@
     <string name="reading_app_onleihe">Onleihe 3</string>
     <string name="reading_app_libby">Libby</string>
     <string name="reading_app_koreader">KOReader</string>
+    <string name="koreader_book_setup">KOReader-Titel und Cover verbinden</string>
+    <string name="koreader_book_linked">KOReader-Titel und Cover verbunden</string>
+    <string name="koreader_book_explanation">Wähle die Datei settings.reader.lua aus dem KOReader-Ordner. openBOOX liest daraus nur, welches Buch zuletzt geöffnet war. Titel und Cover kommen aus deiner openBOOX-Bibliothek. Aktiviere „Letzte Lese-App verwenden“ und wähle KOReader als Lese-App aus.</string>
+    <string name="koreader_book_choose">Datei auswählen</string>
+    <string name="koreader_book_unlink">Freigabe entfernen</string>
+    <string name="koreader_book_invalid">Wähle die lokale Datei settings.reader.lua aus dem KOReader-Ordner.</string>
     <string name="reading_app_neoreader">NeoReader</string>
     <string name="reading_app_mihon">Mihon</string>
     <string name="mihon_export">Für Mihon bereitstellen</string>

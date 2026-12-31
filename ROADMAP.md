@@ -4,7 +4,7 @@
 
 ### 1. Lese-Apps frei auswählen
 
-Ab 0.2.16 lässt sich unter **Letzte Lese-App verwenden** festlegen, welche installierten Apps unter **Weiterlesen** und beim automatischen Lesestart berücksichtigt werden. Mit Android-Nutzungszugriff erkennt openBOOX auch ausgewählte Apps, die außerhalb von openBOOX geöffnet wurden. Buchbezogene Karten kommen infrage, wenn die App dafür ein offizielles Widget oder eine öffentliche Verknüpfung bereitstellt. [Android-Launcher-API](https://developer.android.com/reference/android/content/pm/LauncherApps)
+Ab 0.2.16 lässt sich unter **Letzte Lese-App verwenden** festlegen, welche installierten Apps unter **Weiterlesen** und beim automatischen Lesestart berücksichtigt werden. Mit Android-Nutzungszugriff erkennt openBOOX auch ausgewählte Apps, die außerhalb von openBOOX geöffnet wurden. Ab 0.2.19 nutzt die KOReader-Karte eine Lesefreigabe für dessen Einstellungsdatei und zeigt die Buchdetails aus der lokalen Bibliothek. Für andere Reader kommen offizielle Widgets oder öffentliche Verknüpfungen infrage. [Android-Launcher-API](https://developer.android.com/reference/android/content/pm/LauncherApps)
 
 ### 2. Bibliotheks-Apps
 
