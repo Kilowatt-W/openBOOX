@@ -5,6 +5,10 @@ import java.text.Normalizer
 import java.util.Locale
 
 internal data class BookCollection(val name: String, val books: List<Book>, val saved: ReadingList? = null) {
+    val coverBook: Book? get() = books.firstOrNull { !it.info.cover.isNullOrBlank() }
+    val authors: List<String> get() = books.asSequence().map { it.info.author.trim() }
+        .filter(String::isNotEmpty).distinctBy { it.lowercase(Locale.ROOT) }.take(2).toList()
+
     fun unfinishedOnly(): BookCollection? {
         val remaining = books.filter(Book::unfinished)
         return if (remaining.isEmpty()) null else copy(books = remaining)

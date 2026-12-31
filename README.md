@@ -4,7 +4,7 @@ Deutsch · [English](README.en.md)
 
 openBOOX ist eine lokale Android-App für BOOX-E-Reader. Sie soll das Weiterlesen nach dem Einschalten vereinfachen und Bücher unter anderem nach letzter Lektüre und letzter Änderung sortieren. Die installierten Lese-Apps verwalten die Leseposition. Das erste Zielgerät ist das **BOOX Go Color 7 Gen II**.
 
-**[APK v0.2.20 herunterladen](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.20/openBOOX-0.2.20.apk)** · [Versionshinweise](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.20)
+**[APK v0.2.21 herunterladen](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.21/openBOOX-0.2.21.apk)** · [Versionshinweise](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.21)
 
 ## Screenshots
 
@@ -16,9 +16,9 @@ Die Screenshots zeigen die Android-App in einer Testumgebung mit fiktiven Büche
 
 | Sammlungen | Statistik |
 | --- | --- |
-| <img src="docs/screenshots/collections.png" width="290" alt="openBOOX-Sammlungen mit automatischen Ordnern und Serien"> | <img src="docs/screenshots/statistics.png" width="290" alt="openBOOX-Wochenstatistik mit Lesezeit und Leseseiten"> |
+| <img src="docs/screenshots/collections-0.2.21.png" width="290" alt="openBOOX-Sammlungen mit automatischen Ordnern und Serien"> | <img src="docs/screenshots/statistics.png" width="290" alt="openBOOX-Wochenstatistik mit Lesezeit und Leseseiten"> |
 
-## Funktionen in openBOOX 0.2.20
+## Funktionen in openBOOX 0.2.21
 
 Beim Wechsel zwischen den Haupttabs fordert openBOOX auf unterstützten BOOX-Geräten eine E-Ink-Vollaktualisierung an.
 
@@ -31,6 +31,8 @@ Beim Wechsel zwischen den Haupttabs fordert openBOOX auf unterstützten BOOX-Ger
 - **Einstellungen** enthält Startansicht, Verzögerung, vier E-Ink-Designs und die BOOX-Diagnose.
 
 Der lokale SQLite-Index liest EPUBs, PDFs, CBZ und CBR aus dem freigegebenen Ordner und seinen Unterordnern. openBOOX aktualisiert den Index beim Öffnen der App sowie über **Einlesen** und speichert Cover im lokalen Cache.
+
+Ab **0.2.21** zeigen die Sammlungszeilen ein Cover, die Buchanzahl und bei Serien, Ordnern und Leselisten den Autor. Bei verschiedenen Autoren steht **Mehrere Autoren**. Unter **Nur ungelesene Bücher** kommen Cover, Autor und Anzahl aus den sichtbaren Büchern.
 
 Unter **Sammlungen → Ordner** erscheint jeder Ordner mit mindestens zwei Büchern, die direkt darin liegen. Tippe auf **Neu einlesen**, um Bücher und Gruppen aus dem freigegebenen Ordner zu aktualisieren. **Nur ungelesene Bücher** gilt gemeinsam für Bibliothek, Serien und Ordner. Begonnene Bücher bleiben sichtbar. Eine Serie oder ein Ordner wird ausgeblendet, sobald alle zugehörigen Bücher fertig sind. **Sammlungen → Serien** verwendet die Serienangaben aus den Metadaten und erkennt zusätzlich Reihen anhand von Titel und Dateiname. Zwei unterschiedliche Bandnummern mit demselben Titelanfang genügen für eine neue Serie. Die Bände erscheinen in numerischer Reihenfolge.
 

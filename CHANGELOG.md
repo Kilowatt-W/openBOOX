@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.2.21
+
+- Serien, Ordner, Autoren und Leselisten zeigen ein Beispielcover und die Buchanzahl. Serien, Ordner und Leselisten zeigen auch den Autor oder einen Hinweis auf mehrere Autoren.
+- **Nur ungelesene Bücher** blendet fertige Bücher und vollständig gelesene Serien oder Ordner aus. Cover, Autor und Anzahl richten sich nach den sichtbaren Büchern.
+
 ## 0.2.20
 
 - Die kompaktere Weiterlesen-Karte zeigt ein größeres Cover links. Überschrift, Titel, Lesefortschritt und Schaltfläche sind rechts zentriert.

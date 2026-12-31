@@ -208,3 +208,9 @@ Die ursprünglichen Entwürfe sind unter [design/mockups](design/mockups/README.
 
 - Der Release mit Versionscode 35 ist auf dem Go Color 7 Gen II unter BOOX-Firmware 4.3.1 installiert und mit demselben Zertifikat wie 0.2.19 signiert. Debug- und Release-Build, Android Lint und 17 Tests waren erfolgreich.
 - Im finalen Layout füllte das Cover die linke Spalte. Die Überschrift, Titel, Autor, Prozentanzeige und Schaltfläche waren rechts zentriert. Der gleich zugeschnittene Beispiel-Screenshot war 519 statt 840 Pixel hoch. Beim Umblättern im Beispiel-EPUB stieg die Anzeige von 46 auf 54 Prozent. Beide READMEs enthalten den Screenshot mit Beispieldaten, und das vorherige Buch wurde wiederhergestellt.
+
+## Stabile 0.2.21
+
+- Der Release-Build mit Versionscode 36 trägt dasselbe Zertifikat wie 0.2.20 und ist auf dem Go Color 7 Gen II unter BOOX-Firmware 4.3.1 installiert. Debug- und Release-Build, Android Lint und 19 Tests waren erfolgreich.
+- Mit vier fiktiven EPUBs wurden Cover, Autor, Band- und Buchanzahl in der Sammlungsansicht geprüft. **Nur ungelesene Bücher** entfernte fertige Bücher sowie vollständig gelesene Gruppen in Serien und Ordnern. In der verbleibenden Reihe wechselten Cover, Autor und Anzahl zum sichtbaren Band. Beide READMEs enthalten den Screenshot mit Beispieldaten.
+- Die getestete signierte Datei openBOOX-0.2.21.apk hat SHA-256 cd00f7904524e163aaff11b1180bdba8c9ab75da453b3e7f699bd55ca34c683c. Der Nutzer bestätigte die Sammlungsansicht und den Filter auf dem BOOX und gab damit diese APK zur Veröffentlichung frei.

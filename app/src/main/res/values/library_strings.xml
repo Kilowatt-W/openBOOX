@@ -149,7 +149,16 @@
     <string name="collection_create">Leseliste erstellen</string>
     <string name="collection_name">Name der Leseliste</string>
     <string name="collection_exists">Eine Leseliste mit diesem Namen gibt es bereits.</string>
-    <string name="collection_row">%1$s (%2$d)</string>
+    <plurals name="collection_books">
+        <item quantity="one">%d Buch</item>
+        <item quantity="other">%d Bücher</item>
+    </plurals>
+    <plurals name="collection_volumes">
+        <item quantity="one">%d Band</item>
+        <item quantity="other">%d Bände</item>
+    </plurals>
+    <string name="collection_count_with_unfinished">%1$s · %2$d ungelesen</string>
+    <string name="collection_mixed_authors">Mehrere Autoren</string>
     <string name="collection_back">Zu den Sammlungen</string>
     <string name="collection_membership">Leselisten bearbeiten</string>
     <string name="collection_delete">Leseliste „%1$s“ löschen?</string>

@@ -65,17 +65,17 @@ internal fun Context.bookProgress(progress: Float): String =
 internal fun Context.bookProgress(book: Book): String =
     book.progress?.let(::bookProgress) ?: stateName(book.state)
 
-internal fun ImageView.showCover(book: Book) {
-    val name = book.info.cover
+internal fun ImageView.showCover(book: Book?, placeholder: Int = R.drawable.ic_openboox) {
+    val name = book?.info?.cover
     if (name == null) {
-        setImageResource(R.drawable.ic_openboox)
+        setImageResource(placeholder)
         return
     }
     val image = CoverImages.cache.get(name) ?: BitmapFactory.decodeFile(
         BookMetadata.coverFile(context, name).absolutePath,
     )?.also { CoverImages.cache.put(name, it) }
     if (image == null) {
-        setImageResource(R.drawable.ic_openboox)
+        setImageResource(placeholder)
     } else {
         setImageBitmap(image)
     }

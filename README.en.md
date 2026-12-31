@@ -4,7 +4,7 @@
 
 openBOOX is an Android launcher and local EPUB, PDF, CBZ, and CBR library for BOOX e-readers and tablets. It can return you to your last reading app after a reboot, organize local books into collections, and display BOOX reading statistics. The primary test device is the **BOOX Go Color 7 Gen II** with firmware **4.3.1**.
 
-**[Download APK v0.2.20](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.20/openBOOX-0.2.20.apk)** · [Release notes](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.20)
+**[Download APK v0.2.21](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.21/openBOOX-0.2.21.apk)** · [Release notes](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.21)
 
 ## Screenshots
 
@@ -14,11 +14,13 @@ These screenshots show the Android app in a test environment with fictional book
 | --- | --- |
 | <img src="docs/screenshots/reading-0.2.17.png" width="290" alt="openBOOX reading screen with a book cover and resume action"> | <img src="docs/screenshots/library.png" width="290" alt="openBOOX library with book covers, search, and filters"> |
 
+Starting with **0.2.21**, collection rows show a cover and book count. Series, folders, and reading lists display the author or indicate multiple authors. With **Nur ungelesene Bücher** enabled, the cover, byline, and count reflect the remaining books.
+
 | Collections | Statistics |
 | --- | --- |
-| <img src="docs/screenshots/collections.png" width="290" alt="openBOOX collections organized into folders and series"> | <img src="docs/screenshots/statistics.png" width="290" alt="openBOOX weekly reading statistics and daily chart"> |
+| <img src="docs/screenshots/collections-0.2.21.png" width="290" alt="openBOOX collections organized into folders and series"> | <img src="docs/screenshots/statistics.png" width="290" alt="openBOOX weekly reading statistics and daily chart"> |
 
-## Features in openBOOX 0.2.20
+## Features in openBOOX 0.2.21
 
 When switching between the main tabs, openBOOX requests a full E Ink refresh on supported BOOX devices.
 

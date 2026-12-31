@@ -4,7 +4,6 @@ import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Typeface
 import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ListView
@@ -120,9 +119,7 @@ internal class CollectionsPane(
             return
         }
         val list = ListView(context).apply {
-            adapter = ArrayAdapter(context, android.R.layout.simple_list_item_1, groups.map {
-                context.getString(R.string.collection_row, it.name, it.books.size)
-            })
+            adapter = CollectionAdapter(context, groups, mode, filteredMode && !onlyUnfinished)
             onItemClickListener = AdapterView.OnItemClickListener { _, _, position, _ -> showGroup(groups[position]) }
             onItemLongClickListener = AdapterView.OnItemLongClickListener { _, _, position, _ ->
                 val saved = groups[position].saved ?: return@OnItemLongClickListener false
