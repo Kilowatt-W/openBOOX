@@ -227,3 +227,9 @@ Die ursprünglichen Entwürfe sind unter [design/mockups](design/mockups/README.
 - Der signierte Release-Build mit Versionscode 38 wurde auf dem Go Color 7 Gen II unter Firmware 4.3.1 installiert. Die manuelle Update-Suche lieferte **openBOOX ist aktuell**, da die öffentliche Version 0.2.21 niedriger ist. Die automatische Suche ließ sich aktivieren und blieb beim erneuten Öffnen der Einstellungen gespeichert. Androids Installationsdialog wurde als Empfänger des Installationsaufrufs erkannt. Die Installation eines neueren öffentlichen Releases aus der App steht noch aus.
 - Debug- und Release-Build, Android Lint und 21 Tests waren erfolgreich. Beide READMEs enthalten die Update-Anleitung und den Beispiel-Screenshot.
 - Die auf dem BOOX geprüfte signierte APK openBOOX-0.2.22.apk hat SHA-256 a56e59263838839385a4d52ae86aec9c3cb1cb731e205e6147c333b4c46dce46. Der Nutzer bestätigte Schwarzweiß und die Update-Suche auf dem BOOX und gab damit diese Datei für die Veröffentlichung in Kilowatt-W/kw-releases frei.
+
+## Stabile 0.2.23
+
+- Die bestätigte 0.2.22 wurde unverändert im zentralen Repository veröffentlicht. Der öffentliche Download ohne Token hatte dieselbe SHA-256-Prüfsumme wie die geprüfte APK. Die tatsächlich installierte 0.2.22 meldete mit dem öffentlichen Update-Katalog **openBOOX ist aktuell**.
+- Die signierte 0.2.23 mit Versionscode 39 wurde auf dem Go Color 7 Gen II unter Firmware 4.3.1 installiert. Das **X** blieb beim Scrollen oben rechts sichtbar, und ein Tipp führte von den Einstellungen zurück zu **Sammlungen**. Debug- und Release-Build, Android Lint und 21 Tests waren erfolgreich.
+- Die geprüfte signierte Datei openBOOX-0.2.23.apk hat SHA-256 ab71848f8771036d51203cda5f023ea2bac016c106191511e7bedf43c70d7dc3. Der Nutzer hat das X auf dem BOOX bestätigt und diese APK zur Veröffentlichung freigegeben. Der In-App-Versionssprung von 0.2.22 setzt voraus, dass eine neuere Version öffentlich angeboten wird und auf dem Prüfgerät 0.2.22 läuft.

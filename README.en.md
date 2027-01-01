@@ -4,7 +4,11 @@
 
 openBOOX is an Android launcher and local EPUB, PDF, CBZ, and CBR library for BOOX e-readers and tablets. It can return you to your last reading app after a reboot, organize local books into collections, and display BOOX reading statistics. The primary test device is the **BOOX Go Color 7 Gen II** with firmware **4.3.1**.
 
-**[Download APK v0.2.22](https://github.com/Kilowatt-W/kw-releases/releases/download/openboox-v0.2.22/openBOOX-0.2.22.apk)** · [Release notes](https://github.com/Kilowatt-W/kw-releases/releases/tag/openboox-v0.2.22)
+**[Download APK v0.2.23](https://github.com/Kilowatt-W/kw-releases/releases/download/openboox-v0.2.23/openBOOX-0.2.23.apk)** · [Release notes](https://github.com/Kilowatt-W/kw-releases/releases/tag/openboox-v0.2.23)
+
+Starting with **0.2.23**, tap the **X** at the top right to close Settings and return to the previous tab. It stays visible while you scroll.
+
+<img src="docs/screenshots/settings-close-0.2.23.png" width="520" alt="Settings with a close button in the top right">
 
 ## Updates
 
@@ -26,7 +30,7 @@ Starting with **0.2.21**, collection rows show a cover and book count. Series, f
 | --- | --- |
 | <img src="docs/screenshots/collections-0.2.21.png" width="290" alt="openBOOX collections organized into folders and series"> | <img src="docs/screenshots/statistics.png" width="290" alt="openBOOX weekly reading statistics and daily chart"> |
 
-## Features in openBOOX 0.2.22
+## Features in openBOOX 0.2.23
 
 When switching between the main tabs, openBOOX requests a full E Ink refresh on supported BOOX devices.
 

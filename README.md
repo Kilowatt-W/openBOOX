@@ -4,7 +4,11 @@ Deutsch · [English](README.en.md)
 
 openBOOX ist eine lokale Android-App für BOOX-E-Reader. Sie soll das Weiterlesen nach dem Einschalten vereinfachen und Bücher unter anderem nach letzter Lektüre und letzter Änderung sortieren. Die installierten Lese-Apps verwalten die Leseposition. Das erste Zielgerät ist das **BOOX Go Color 7 Gen II**.
 
-**[APK v0.2.22 herunterladen](https://github.com/Kilowatt-W/kw-releases/releases/download/openboox-v0.2.22/openBOOX-0.2.22.apk)** · [Versionshinweise](https://github.com/Kilowatt-W/kw-releases/releases/tag/openboox-v0.2.22)
+**[APK v0.2.23 herunterladen](https://github.com/Kilowatt-W/kw-releases/releases/download/openboox-v0.2.23/openBOOX-0.2.23.apk)** · [Versionshinweise](https://github.com/Kilowatt-W/kw-releases/releases/tag/openboox-v0.2.23)
+
+Ab **0.2.23** schließt das **X** oben rechts die Einstellungen und führt zum vorherigen Tab zurück. Es bleibt beim Scrollen sichtbar.
+
+<img src="docs/screenshots/settings-close-0.2.23.png" width="520" alt="Einstellungen mit X oben rechts">
 
 ## Updates
 
@@ -24,7 +28,7 @@ Die Screenshots zeigen die Android-App in einer Testumgebung mit fiktiven Büche
 | --- | --- |
 | <img src="docs/screenshots/collections-0.2.21.png" width="290" alt="openBOOX-Sammlungen mit automatischen Ordnern und Serien"> | <img src="docs/screenshots/statistics.png" width="290" alt="openBOOX-Wochenstatistik mit Lesezeit und Leseseiten"> |
 
-## Funktionen in openBOOX 0.2.22
+## Funktionen in openBOOX 0.2.23
 
 Beim Wechsel zwischen den Haupttabs fordert openBOOX auf unterstützten BOOX-Geräten eine E-Ink-Vollaktualisierung an.
 

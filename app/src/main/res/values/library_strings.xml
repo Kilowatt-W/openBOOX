@@ -177,6 +177,7 @@
         <item quantity="one">Das zuletzt gelesene Buch öffnet in %1$d Sekunde.</item>
         <item quantity="other">Das zuletzt gelesene Buch öffnet in %1$d Sekunden.</item>
     </plurals>
+    <string name="settings_close">Einstellungen schließen</string>
     <string name="appearance_settings">Darstellung und Start</string>
     <string name="app_font_label">App-Schrift</string>
     <string name="app_font_system">Systemschrift</string>

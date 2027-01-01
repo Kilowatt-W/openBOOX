@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.2.23
+
+- Das **X** oben rechts schließt die Einstellungen und bleibt beim Scrollen sichtbar.
+
 ## 0.2.22
 
 - Die Einstellungen bieten eine manuelle und eine optionale tägliche Update-Suche. openBOOX lädt die signierte APK aus dem zentralen öffentlichen Repository und öffnet nach der Prüfung Androids Installationsdialog.

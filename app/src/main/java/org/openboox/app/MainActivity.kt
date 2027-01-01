@@ -61,6 +61,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         applySystemInsets(findViewById(R.id.screen))
+        findViewById<View>(R.id.close_settings).setOnClickListener { finish() }
 
         runDiagnostics = findViewById(R.id.run_diagnostics)
         diagnosticResult = findViewById(R.id.diagnostic_result)
