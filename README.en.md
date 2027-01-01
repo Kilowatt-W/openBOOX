@@ -4,7 +4,13 @@
 
 openBOOX is an Android launcher and local EPUB, PDF, CBZ, and CBR library for BOOX e-readers and tablets. It can return you to your last reading app after a reboot, organize local books into collections, and display BOOX reading statistics. The primary test device is the **BOOX Go Color 7 Gen II** with firmware **4.3.1**.
 
-**[Download APK v0.2.21](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.21/openBOOX-0.2.21.apk)** · [Release notes](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.21)
+**[Download APK v0.2.22](https://github.com/Kilowatt-W/kw-releases/releases/download/openboox-v0.2.22/openBOOX-0.2.22.apk)** · [Release notes](https://github.com/Kilowatt-W/kw-releases/releases/tag/openboox-v0.2.22)
+
+## Updates
+
+Starting with **0.2.22**, use **Settings → Updates** to check manually or enable automatic checks. openBOOX checks on launch at most once a day. When a new version is available, you can download the signed APK and confirm installation in Android. [Kilowatt-W release hub](https://github.com/Kilowatt-W/kw-releases/releases)
+
+<img src="docs/screenshots/updates-0.2.22.png" width="520" alt="Update check in the openBOOX settings">
 
 ## Screenshots
 
@@ -20,7 +26,7 @@ Starting with **0.2.21**, collection rows show a cover and book count. Series, f
 | --- | --- |
 | <img src="docs/screenshots/collections-0.2.21.png" width="290" alt="openBOOX collections organized into folders and series"> | <img src="docs/screenshots/statistics.png" width="290" alt="openBOOX weekly reading statistics and daily chart"> |
 
-## Features in openBOOX 0.2.21
+## Features in openBOOX 0.2.22
 
 When switching between the main tabs, openBOOX requests a full E Ink refresh on supported BOOX devices.
 
@@ -32,6 +38,10 @@ When switching between the main tabs, openBOOX requests a full E Ink refresh on 
 - **Annotation export and diagnostics.** Export available NeoReader highlights and notes as Markdown or CSV. The diagnostic screen checks the BOOX metadata provider and can share a report that excludes book data and file paths.
 
 ## Getting started
+
+Starting with **0.2.22**, choose **Schwarzweiß** in the E-Ink theme selector under **Settings → Appearance and startup**. The theme uses black text on white and shows covers, app icons, and the Kindle widget in grayscale.
+
+<img src="docs/screenshots/monochrome-0.2.22.png" width="520" alt="Book cover and collections in the monochrome theme">
 
 Starting with 0.2.18, choose Atkinson Hyperlegible Next in Regular, Medium, or Bold, Source Sans 3, or the system typeface in **Einstellungen → Darstellung und Start → App-Schrift**. This changes the openBOOX interface. For NeoReader, copy the TTF files into the BOOX `Fonts` folder and choose them in an EPUB under **Style → Body font → Import**. NeoReader 4.3.1 lists Atkinson Hyperlegible Next as a single font family. [BOOX font import](https://shop.boox.com/blogs/news/fight-dyslexia) Both bundled fonts use the SIL Open Font License. [Atkinson license](app/src/main/res/raw/atkinson_hyperlegible_next_ofl.txt) · [Source Sans license](app/src/main/res/raw/source_sans_3_ofl.txt)
 

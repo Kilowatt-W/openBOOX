@@ -66,6 +66,7 @@ internal fun Context.bookProgress(book: Book): String =
     book.progress?.let(::bookProgress) ?: stateName(book.state)
 
 internal fun ImageView.showCover(book: Book?, placeholder: Int = R.drawable.ic_openboox) {
+    applyThemeImageColors()
     val name = book?.info?.cover
     if (name == null) {
         setImageResource(placeholder)

@@ -4,7 +4,13 @@ Deutsch · [English](README.en.md)
 
 openBOOX ist eine lokale Android-App für BOOX-E-Reader. Sie soll das Weiterlesen nach dem Einschalten vereinfachen und Bücher unter anderem nach letzter Lektüre und letzter Änderung sortieren. Die installierten Lese-Apps verwalten die Leseposition. Das erste Zielgerät ist das **BOOX Go Color 7 Gen II**.
 
-**[APK v0.2.21 herunterladen](https://github.com/Kilowatt-W/openBOOX/releases/download/v0.2.21/openBOOX-0.2.21.apk)** · [Versionshinweise](https://github.com/Kilowatt-W/openBOOX/releases/tag/v0.2.21)
+**[APK v0.2.22 herunterladen](https://github.com/Kilowatt-W/kw-releases/releases/download/openboox-v0.2.22/openBOOX-0.2.22.apk)** · [Versionshinweise](https://github.com/Kilowatt-W/kw-releases/releases/tag/openboox-v0.2.22)
+
+## Updates
+
+Ab **0.2.22** kannst du unter **Einstellungen → Updates** manuell suchen oder **Automatisch nach Updates suchen** einschalten. Die automatische Suche prüft beim Öffnen von openBOOX höchstens einmal täglich. Ist eine neue Version verfügbar, kannst du die signierte APK herunterladen und die Installation im Android-Dialog bestätigen. [Zentrale Releases von Kilowatt-W](https://github.com/Kilowatt-W/kw-releases/releases)
+
+<img src="docs/screenshots/updates-0.2.22.png" width="520" alt="Update-Suche in den openBOOX-Einstellungen">
 
 ## Screenshots
 
@@ -18,7 +24,7 @@ Die Screenshots zeigen die Android-App in einer Testumgebung mit fiktiven Büche
 | --- | --- |
 | <img src="docs/screenshots/collections-0.2.21.png" width="290" alt="openBOOX-Sammlungen mit automatischen Ordnern und Serien"> | <img src="docs/screenshots/statistics.png" width="290" alt="openBOOX-Wochenstatistik mit Lesezeit und Leseseiten"> |
 
-## Funktionen in openBOOX 0.2.21
+## Funktionen in openBOOX 0.2.22
 
 Beim Wechsel zwischen den Haupttabs fordert openBOOX auf unterstützten BOOX-Geräten eine E-Ink-Vollaktualisierung an.
 
@@ -28,7 +34,7 @@ Beim Wechsel zwischen den Haupttabs fordert openBOOX auf unterstützten BOOX-Ger
 - **Sammlungen** bündeln Autoren, Serien und persönliche Leselisten. **Apps** zeigt die installierten Apps mit Original-Icons im Raster. Bei deaktivierten Apps öffnet die Kachel die Android-App-Einstellungen oder den BOOX-Launcher. Falls Android **Aktivieren** anbietet, öffnet sich die App bei der Rückkehr zu openBOOX. Auf BOOX lässt sich eine eingefrorene App über ihre Kachel im BOOX-Launcher starten. Das Store-Symbol zeigt die installierten Stores Google Play, F-Droid und Aurora Store.
 
 <img src="docs/screenshots/app-stores-0.2.18.png" width="240" alt="Store-Menü mit F-Droid und Play Store">
-- **Einstellungen** enthält Startansicht, Verzögerung, vier E-Ink-Designs und die BOOX-Diagnose.
+- **Einstellungen** enthält Startansicht, Verzögerung, fünf E-Ink-Designs und die BOOX-Diagnose.
 
 Der lokale SQLite-Index liest EPUBs, PDFs, CBZ und CBR aus dem freigegebenen Ordner und seinen Unterordnern. openBOOX aktualisiert den Index beim Öffnen der App sowie über **Einlesen** und speichert Cover im lokalen Cache.
 
@@ -77,6 +83,10 @@ Du kannst CBZ-Comics aus einem OPDS-Katalog wie BookOrbit in den lokalen Bücher
 openBOOX importiert auch CBR aus BookOrbit und anderen kompatiblen OPDS-Katalogen. Das RAR-Archiv bleibt unverändert im Bücherordner. openBOOX zeigt die vom Katalog gelieferten Cover und Serienangaben auch offline an. [BookOrbit-Downloadformate](https://bookorbit.app/opds#downloads)
 
 ## Automatisch weiterlesen
+
+Ab **0.2.22** gibt es unter **Einstellungen → Darstellung und Start → Design** die Auswahl **Schwarzweiß**. Das Design nutzt eine neutrale Oberfläche mit schwarzer Schrift auf Weiß und zeigt Cover, App-Symbole sowie das Kindle-Widget in Graustufen.
+
+<img src="docs/screenshots/monochrome-0.2.22.png" width="520" alt="Buchcover und Sammlungsansicht im Schwarzweiß-Design">
 
 Ab 0.2.18 kannst du unter **Einstellungen → Darstellung und Start → App-Schrift** Atkinson Hyperlegible Next in Regular, Medium oder Bold, Source Sans 3 oder die Systemschrift wählen. Die App-Schrift gilt für openBOOX. Für NeoReader kopierst du die gewünschten TTF-Dateien in den BOOX-Ordner `Fonts` und wählst sie im EPUB unter **Stil → Schriftart für den Textkörper → Importieren**. NeoReader 4.3.1 zeigt Atkinson Hyperlegible Next als eine Schriftfamilie an. [BOOX-Schriftimport](https://shop.boox.com/blogs/news/fight-dyslexia) Die beiden mitgelieferten Schriften stehen unter der SIL Open Font License. [Atkinson-Lizenz](app/src/main/res/raw/atkinson_hyperlegible_next_ofl.txt) · [Source-Sans-Lizenz](app/src/main/res/raw/source_sans_3_ofl.txt)
 

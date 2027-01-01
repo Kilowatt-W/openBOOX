@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.2.22
+
+- Die Einstellungen bieten eine manuelle und eine optionale tägliche Update-Suche. openBOOX lädt die signierte APK aus dem zentralen öffentlichen Repository und öffnet nach der Prüfung Androids Installationsdialog.
+
+- Das E-Ink-Design **Schwarzweiß** verwendet eine neutrale Oberfläche und zeigt Buchcover, App-Symbole und das Kindle-Widget in Graustufen.
+
 ## 0.2.21
 
 - Serien, Ordner, Autoren und Leselisten zeigen ein Beispielcover und die Buchanzahl. Serien, Ordner und Leselisten zeigen auch den Autor oder einen Hinweis auf mehrere Autoren.

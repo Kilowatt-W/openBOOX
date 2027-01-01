@@ -215,7 +215,10 @@ internal class AppsPane(private val activity: Activity, private val onAppOpened:
         override fun getView(position: Int, recycled: View?, parent: ViewGroup): View {
             val tile = recycled ?: LayoutInflater.from(activity).inflate(R.layout.app_tile, parent, false)
             val app = getItem(position)
-            tile.findViewById<ImageView>(R.id.app_icon).setImageDrawable(app.icon())
+            tile.findViewById<ImageView>(R.id.app_icon).apply {
+                setImageDrawable(app.icon())
+                applyThemeImageColors()
+            }
             tile.findViewById<TextView>(R.id.app_name_label).text = app.label
             tile.findViewById<TextView>(R.id.app_disabled).visibility =
                 if (app.enabled) View.INVISIBLE else View.VISIBLE

@@ -22,6 +22,7 @@ import org.openboox.app.reader.ReaderHistory
 import org.openboox.app.reader.ReadingApps
 import org.openboox.app.resume.BookFolder
 import org.openboox.app.resume.ResumeSettings
+import org.openboox.app.update.UpdateUi
 import java.util.concurrent.Executors
 
 class MainActivity : Activity() {
@@ -34,6 +35,14 @@ class MainActivity : Activity() {
     private val kindleWidget by lazy { KindleBookWidget(this) }
     private val koReaderBook by lazy { KoReaderBook(this) }
     private val display by lazy { DisplaySettings(this) }
+    private val updates by lazy {
+        UpdateUi(this) { message ->
+            findViewById<TextView>(R.id.update_status).apply {
+                visibility = if (message == 0) View.GONE else View.VISIBLE
+                if (message != 0) setText(message)
+            }
+        }
+    }
     private lateinit var autoResume: Switch
     private lateinit var useLastReader: Switch
     private lateinit var readerSelection: Button
@@ -47,7 +56,7 @@ class MainActivity : Activity() {
     private lateinit var readerResult: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(display.style)
+        setTheme(display.theme.style)
         display.font.overlay?.let { theme.applyStyle(it, true) }
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -85,6 +94,11 @@ class MainActivity : Activity() {
         }
         usageAccess.setOnClickListener { openUsageAccess() }
         findViewById<Button>(R.id.koreader_book_setting).setOnClickListener { configureKoReaderBook() }
+        findViewById<Button>(R.id.update_check).setOnClickListener { updates.check() }
+        findViewById<Switch>(R.id.update_auto).apply {
+            isChecked = updates.autoCheck
+            setOnCheckedChangeListener { _, checked -> updates.autoCheck = checked }
+        }
         showDisplaySettings()
         updateKindleSetting()
 
@@ -94,11 +108,11 @@ class MainActivity : Activity() {
 
     private fun showDisplaySettings() {
         val fields = findViewById<LinearLayout>(R.id.display_settings)
-        val themes = listOf(R.string.theme_sage, R.string.theme_paper, R.string.theme_contrast, R.string.theme_warm)
         fields.addView(label(getString(R.string.theme_label)))
-        fields.addView(options(themes.map(::getString), display.theme) { selected ->
-            if (selected != display.theme) {
-                display.theme = selected
+        fields.addView(options(AppTheme.entries.map { getString(it.label) }, display.theme.ordinal) { selected ->
+            val theme = AppTheme.entries[selected]
+            if (theme != display.theme) {
+                display.theme = theme
                 recreate()
             }
         })
@@ -131,6 +145,12 @@ class MainActivity : Activity() {
         super.onResume()
         updateResumeSettings()
         updateKindleSetting()
+        updates.onResume()
+    }
+
+    override fun onPause() {
+        updates.onPause()
+        super.onPause()
     }
 
     private fun updateKindleSetting() {

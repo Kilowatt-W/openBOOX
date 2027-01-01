@@ -18,6 +18,14 @@ internal enum class StartBookList(val label: Int) {
     }
 }
 
+internal enum class AppTheme(val label: Int, val style: Int) {
+    SAGE(R.string.theme_sage, R.style.Theme_OpenBoox),
+    PAPER(R.string.theme_paper, R.style.Theme_OpenBoox_Paper),
+    CONTRAST(R.string.theme_contrast, R.style.Theme_OpenBoox_Contrast),
+    WARM(R.string.theme_warm, R.style.Theme_OpenBoox_Warm),
+    MONOCHROME(R.string.theme_monochrome, R.style.Theme_OpenBoox_Monochrome),
+}
+
 internal enum class AppFont(val label: Int, val overlay: Int? = null) {
     SYSTEM(R.string.app_font_system),
     ATKINSON(R.string.app_font_atkinson, R.style.OpenBooxFont_Atkinson),
@@ -29,17 +37,9 @@ internal enum class AppFont(val label: Int, val overlay: Int? = null) {
 internal class DisplaySettings(context: Context) {
     private val storage = context.getSharedPreferences("display_settings", Context.MODE_PRIVATE)
 
-    var theme: Int
-        get() = storage.getInt("theme", 0).coerceIn(0, 3)
-        set(value) { storage.edit().putInt("theme", value).apply() }
-
-    val style: Int
-        get() = when (theme) {
-            1 -> R.style.Theme_OpenBoox_Paper
-            2 -> R.style.Theme_OpenBoox_Contrast
-            3 -> R.style.Theme_OpenBoox_Warm
-            else -> R.style.Theme_OpenBoox
-        }
+    var theme: AppTheme
+        get() = AppTheme.entries[storage.getInt("theme", 0).coerceIn(0, AppTheme.entries.lastIndex)]
+        set(value) { storage.edit().putInt("theme", value.ordinal).apply() }
 
     var font: AppFont
         get() {

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <attr name="booxPanel" format="color" />
+    <attr name="booxMonochrome" format="boolean" />
     <color name="paper">#F9F9F4</color>
     <color name="ink">#202822</color>
     <color name="sage">#405B4C</color>
@@ -29,6 +30,12 @@
         <item name="booxPanel">#E1E1E1</item>
         <item name="android:colorAccent">#080808</item>
         <item name="android:textColorPrimary">#080808</item>
+    </style>
+    <style name="Theme.OpenBoox.Monochrome" parent="Theme.OpenBoox.Contrast">
+        <item name="booxMonochrome">true</item>
+        <item name="booxPanel">#EEEEEE</item>
+        <item name="android:colorAccent">#000000</item>
+        <item name="android:textColorPrimary">#000000</item>
     </style>
     <style name="Theme.OpenBoox.Warm" parent="Theme.OpenBoox">
         <item name="booxPanel">#EDE2CE</item>

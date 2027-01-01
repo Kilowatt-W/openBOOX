@@ -138,8 +138,10 @@ internal class ReadingPane(
         val icon = view.findViewById<ImageView>(R.id.reading_reader_icon)
         if (widget == null) {
             icon.setImageDrawable(ReadingApps.icon(context, packageName))
+            icon.applyThemeImageColors()
         } else {
             icon.visibility = View.GONE
+            widget.applyThemeWidgetColors()
             view.addView(widget, 0)
         }
         view.findViewById<Button>(R.id.reading_reader_action).apply {

@@ -214,3 +214,16 @@ Die ursprünglichen Entwürfe sind unter [design/mockups](design/mockups/README.
 - Der Release-Build mit Versionscode 36 trägt dasselbe Zertifikat wie 0.2.20 und ist auf dem Go Color 7 Gen II unter BOOX-Firmware 4.3.1 installiert. Debug- und Release-Build, Android Lint und 19 Tests waren erfolgreich.
 - Mit vier fiktiven EPUBs wurden Cover, Autor, Band- und Buchanzahl in der Sammlungsansicht geprüft. **Nur ungelesene Bücher** entfernte fertige Bücher sowie vollständig gelesene Gruppen in Serien und Ordnern. In der verbleibenden Reihe wechselten Cover, Autor und Anzahl zum sichtbaren Band. Beide READMEs enthalten den Screenshot mit Beispieldaten.
 - Die getestete signierte Datei openBOOX-0.2.21.apk hat SHA-256 cd00f7904524e163aaff11b1180bdba8c9ab75da453b3e7f699bd55ca34c683c. Der Nutzer bestätigte die Sammlungsansicht und den Filter auf dem BOOX und gab damit diese APK zur Veröffentlichung frei.
+
+## Schwarzweiß in 0.2.22 · erster Geräte-Build
+
+- Der Release-Build mit Versionscode 37 hat dasselbe Zertifikat wie 0.2.21 und wurde auf dem Go Color 7 Gen II unter BOOX-Firmware 4.3.1 installiert. Debug- und Release-Build, Android Lint und 19 Tests waren erfolgreich.
+- **Schwarzweiß** unter **Darstellung und Start → Design** rendert Cover und App-Symbole in Graustufen. Am BOOX waren unter den geprüften Pixeln des Beispielcovers und des Play-Store-Symbols keine farbigen Pixel mehr. Nach dem Wechsel zum vorherigen Design war das Symbol wieder farbig. Screenshot mit Beispieldaten in beiden READMEs.
+- Die getestete signierte Datei openBOOX-0.2.22.apk hat SHA-256 5f2452f1c7ea989e6926b1975797b8cf02ca497979dd6375be4c474ed2431d2a. Dieser Build wurde durch Versionscode 38 ersetzt.
+
+## Zentrale Releases und App-Updates · 0.2.22
+
+- Die bestätigte 0.2.21 wurde unverändert im zentralen öffentlichen Repository veröffentlicht. Der öffentliche Release-Abruf und der APK-Download funktionierten ohne Token. Die zentrale APK-Prüfsumme entspricht der bestätigten Datei.
+- Der signierte Release-Build mit Versionscode 38 wurde auf dem Go Color 7 Gen II unter Firmware 4.3.1 installiert. Die manuelle Update-Suche lieferte **openBOOX ist aktuell**, da die öffentliche Version 0.2.21 niedriger ist. Die automatische Suche ließ sich aktivieren und blieb beim erneuten Öffnen der Einstellungen gespeichert. Androids Installationsdialog wurde als Empfänger des Installationsaufrufs erkannt. Die Installation eines neueren öffentlichen Releases aus der App steht noch aus.
+- Debug- und Release-Build, Android Lint und 21 Tests waren erfolgreich. Beide READMEs enthalten die Update-Anleitung und den Beispiel-Screenshot.
+- Die auf dem BOOX geprüfte signierte APK openBOOX-0.2.22.apk hat SHA-256 a56e59263838839385a4d52ae86aec9c3cb1cb731e205e6147c333b4c46dce46. Der Nutzer bestätigte Schwarzweiß und die Update-Suche auf dem BOOX und gab damit diese Datei für die Veröffentlichung in Kilowatt-W/kw-releases frei.

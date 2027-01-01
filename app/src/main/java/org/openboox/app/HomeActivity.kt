@@ -46,6 +46,7 @@ import org.openboox.app.statistics.StatisticsPane
 import org.openboox.app.statistics.StatisticsPeriod
 import org.openboox.app.statistics.StatisticsSelection
 import org.openboox.app.transfer.AnnotationExport
+import org.openboox.app.update.UpdateUi
 import java.io.File
 import java.io.IOException
 import java.time.LocalDate
@@ -64,6 +65,7 @@ class HomeActivity : Activity() {
     private val koReaderBook by lazy { KoReaderBook(applicationContext) }
     private val appStatistics by lazy { ReaderAppStatistics(applicationContext) }
     private val display by lazy { DisplaySettings(this) }
+    private val updates by lazy { UpdateUi(this) }
     private val preferences by lazy { LibraryPreferences(this) }
     private val store by lazy { LibraryStore(applicationContext) }
     private val index by lazy { BookIndex(applicationContext, store) }
@@ -96,7 +98,7 @@ class HomeActivity : Activity() {
     private var statisticsPane: StatisticsPane? = null
     private var statisticsQuery: CancellationSignal? = null
     private var statisticsSelection = StatisticsSelection(StatisticsPeriod.WEEK, LocalDate.now())
-    private var themeId = 0
+    private var themeId = AppTheme.SAGE
     private var appliedFont = AppFont.SYSTEM
 
     private lateinit var body: FrameLayout
@@ -106,7 +108,7 @@ class HomeActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         themeId = display.theme
         appliedFont = display.font
-        setTheme(display.style)
+        setTheme(themeId.style)
         appliedFont.overlay?.let { theme.applyStyle(it, true) }
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_home)
@@ -173,6 +175,7 @@ class HomeActivity : Activity() {
             }
         }
         appsPane?.refresh()
+        updates.onResume(checkAutomatically = true)
         if (hasWindowFocus()) scheduleResume()
     }
 
@@ -182,6 +185,7 @@ class HomeActivity : Activity() {
     }
 
     override fun onPause() {
+        updates.onPause()
         tabRefreshRequest++
         body.removeCallbacks(refreshTabDisplay)
         clearResume()
